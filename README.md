@@ -4,7 +4,7 @@
 
 Live demo: **https://mogzz2008.github.io/backtrace/** · Built for [ConstructEd 2026](https://constructed-2026.devpost.com/) (LeapOn × Devpost), track: *Understand and Diagnose*.
 
-A quiz tells a learner "6 out of 10". It cannot say *why*. Backtrace finds the wrong idea behind the wrong answers.
+A quiz tells a learner "6 out of 10". It cannot say *why*. (In 2024, 27% of U.S. 8th graders in public schools were at or above NAEP Proficient in math and 41% were below NAEP Basic: [NCES snapshot](https://nces.ed.gov/nationsreportcard/subject/publications/stt2024/pdf/2024219NP8.pdf). Those numbers say how many fell short, not what each student believes.) Backtrace finds the wrong idea behind the wrong answers.
 
 1. **Answer, then say how sure you are.** Every wrong option in a Backtrace question is a specific, known misconception. A *confident* wrong answer is a held belief. A guess is just a gap.
 2. **See the root cause.** Misses are grouped by the idea behind them (for example *whole-number thinking*, which explains why 0.45 > 0.5, 1/8 > 1/5 and 1/2 + 1/3 = 2/5 all feel right) and placed on a **prerequisite map**. Trouble with no troubled prerequisite is the **root**; trouble downstream of it is a **symptom**.
