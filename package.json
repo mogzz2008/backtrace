@@ -1,0 +1,12 @@
+{
+  "name": "backtrace",
+  "version": "1.0.0",
+  "description": "Find the wrong idea behind the wrong answer. A misconception diagnostic for ConstructEd 2026.",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/engine.test.js",
+    "sim": "node tests/sim.js --write",
+    "serve": "python3 -m http.server 8765"
+  }
+}
