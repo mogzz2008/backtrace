@@ -36,7 +36,7 @@ async def scenario(browser, vw, label):
     pg.on('pageerror', lambda e: logs.append('PAGEERROR ' + str(e)))
     pg.on('requestfailed', lambda r: logs.append('REQFAIL ' + r.url))
     await pg.goto(BASE); await pg.wait_for_function('window.BT && window.BT.ready')
-    check(await pg.locator('h1').count() == 1, f'{label}: one h1')
+    check(await pg.locator('h1').count() == 1, f'{label}: one h1 on home')
     check(await pg.locator('.pack').count() == 2, f'{label}: two packs')
     sw = await pg.evaluate('document.documentElement.scrollWidth'); check(sw <= vw + 1, f'{label}: no horizontal overflow home ({sw}>{vw})')
     # math: whole-number-bias learner
@@ -119,6 +119,9 @@ async def scenario(browser, vw, label):
         qd = await pg.evaluate('(t)=>{const m=Object.values(window.BT.PACKS[1].misconceptions).find(v=>v.name===t);return m.retest.options.findIndex(o=>o.correct)}', await pg.inner_text('.rtitle'))
         await pg.click(f'.opt[data-idx="{qd}"]'); await pg.click('.chip[data-conf="2"]'); await pg.wait_for_selector('#repair-next'); await pg.click('#repair-next')
     check(len(seen) >= 3, f'{label}: several widget kinds exercised {seen}')
+    # keyboard: 1 picks first option, 2 = pretty sure
+    await pg.click('#brand'); await pg.click('[data-pack="numbers"]'); await pg.keyboard.press('1'); await pg.keyboard.press('2')
+    check('question 2 of 10' in (await pg.inner_text('.eyebrow')).lower(), f'{label}: keyboard answers a question')
     # custom pack + XSS
     await pg.click('#brand'); await pg.click('.custom summary')
     await pg.fill('#custom-json', '{bad'); await pg.click('#custom-go'); check(await pg.locator('.errs li').count() == 1, f'{label}: invalid JSON reported')

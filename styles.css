@@ -226,3 +226,4 @@ textarea{width:100%;background:#050914;color:var(--ink);border:1px solid var(--l
 @media print{.bg,.top,.foot,.btn,.row,#confetti{display:none!important}body{background:#fff;color:#000}.receipt{border:1px solid #999;background:#fff;color:#000}}
 
 button,input,select,textarea{font-family:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

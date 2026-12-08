@@ -50,6 +50,33 @@ async def main():
             await pg.wait_for_timeout(900); await pg.screenshot(path=f'{OUT}/{tag}6-poke.png')
             await pg.click('#next-retest')
             await pg.click('.opt >> nth=0'); await pg.wait_for_timeout(300); await pg.screenshot(path=f'{OUT}/{tag}7-retest.png')
+            if tag == 'd':
+                await pg.click('#brand')
+                CY = ['m_padlock', 'm_shield', 'm_urgent', 'm_hashenc', 'm_complex']
+                await quiz(pg, 'cyber', lambda q: im(q, CY))
+                await pg.wait_for_selector('.rootcard'); await pg.wait_for_timeout(1500)
+                await pg.screenshot(path=f'{OUT}/{tag}8-cyber.png')
+                await pg.evaluate('document.querySelector(".graph-wrap").scrollIntoView({block:"center"})'); await pg.wait_for_timeout(600)
+                await pg.screenshot(path=f'{OUT}/{tag}8b-cyber-graph.png')
+                await pg.click('#start-repair')
+                for _ in range(8):
+                    await pg.click('#next-poke'); await pg.wait_for_selector('.widget'); await pg.wait_for_timeout(500)
+                    if await pg.locator('.wg-hash').count():
+                        await pg.fill('.wg-hash input', 'hunter2'); await pg.wait_for_timeout(500)
+                        await pg.screenshot(path=f'{OUT}/{tag}9-hash.png'); 
+                    if await pg.locator('.wg-guess').count():
+                        await pg.locator('.wg-guess input[type=range]').nth(1).fill('5'); await pg.wait_for_timeout(300)
+                        await pg.screenshot(path=f'{OUT}/{tag}9b-guess.png')
+                    if await pg.locator('.wg-url').count():
+                        for _i in range(3): await pg.click('.wg-url .btn')
+                        await pg.wait_for_timeout(500); await pg.screenshot(path=f'{OUT}/{tag}9c-url.png')
+                    await pg.click('#next-retest')
+                    qd = await pg.evaluate('(t)=>{const m=Object.values(window.BT.PACKS[1].misconceptions).find(v=>v.name===t);return m.retest.options.findIndex(o=>o.correct)}', await pg.inner_text('.rtitle'))
+                    await pg.click(f'.opt[data-idx="{qd}"]'); await pg.click('.chip[data-conf="2"]'); await pg.wait_for_selector('#repair-next'); 
+                    if _ == 0: await pg.wait_for_timeout(200); await pg.screenshot(path=f'{OUT}/{tag}9d-repaired.png')
+                    await pg.click('#repair-next'); await pg.wait_for_timeout(200)
+                    if not await pg.locator('#next-poke').count(): break
+                await pg.wait_for_timeout(1200); await pg.screenshot(path=f'{OUT}/{tag}9e-cyber-after.png', full_page=False)
             await ctx.close()
         await b.close()
 asyncio.run(main())

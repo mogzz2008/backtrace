@@ -66,6 +66,6 @@ docs/             EVALUATION.md, sim-results.md
 
 ## Reference
 
-Ni, Y. & Zhou, Y.-D. (2005). Teaching and learning fraction and rational numbers: The origins and implications of whole number bias. *Educational Psychologist*, 40(1), 27-52.
+Ni, Y. & Zhou, Y.-D. (2005). Teaching and learning fraction and rational numbers: The origins and implications of whole number bias. *Educational Psychologist*, 40(1), 27-52. https://doi.org/10.1207/s15326985ep4001_3
 
 MIT licensed. © 2026 Mohammad Hoque.

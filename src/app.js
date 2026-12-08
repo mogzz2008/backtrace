@@ -53,12 +53,6 @@
       conf.hidden = false; conf.classList.remove('pop'); void conf.offsetWidth; conf.classList.add('pop');
     }
     const card = el('section', { class: 'qcard', 'aria-label': 'Question' }, el('h2', { class: 'qprompt' }, q.prompt), el('div', { class: 'opts', role: 'group', 'aria-label': 'Answer choices' }, optBtns), conf);
-    card.addEventListener('keydown', (e) => {
-      if (e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey) return;
-      const n = parseInt(e.key, 10);
-      if (pick == null && n >= 1 && n <= optBtns.length) { optBtns[n - 1].click(); e.preventDefault(); }
-      else if (pick != null && n >= 1 && n <= 3) { conf.querySelectorAll('.chip')[n - 1].click(); e.preventDefault(); }
-    });
     return card;
   }
 
@@ -300,9 +294,19 @@
     else if (st.screen === 'receipt' && st.pack) view = receipt();
     else { st.screen = 'home'; view = home(); }
     app.replaceChildren(view);
+    if (st.screen !== 'home' && st.screen !== 'repair') view.prepend(el('h1', { class: 'sr' }, { quiz: 'Diagnostic question', results: 'Your result', receipt: 'Learning receipt' }[st.screen] || 'Backtrace'));
     document.body.dataset.screen = st.screen;
     window.BT.state = { screen: st.screen, qi: st.qi, repaired: [...st.repaired] };
   }
+  // Number keys: 1-5 pick an answer, then 1-3 pick confidence. Works whenever a question is on screen.
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+    const card = document.querySelector('.qcard'); if (!card) return;
+    const n = parseInt(e.key, 10); if (!(n >= 1 && n <= 5)) return;
+    const opts = [...card.querySelectorAll('.opt')], conf = card.querySelector('.conf');
+    if (conf.hidden && n <= opts.length) { opts[n - 1].click(); e.preventDefault(); }
+    else if (!conf.hidden && n <= 3) { conf.querySelectorAll('.chip')[n - 1].click(); e.preventDefault(); }
+  });
   document.getElementById('brand').addEventListener('click', () => go(() => { st.screen = 'home'; }));
   window.BT.ready = true;
   try { render(); } catch (e) { app.textContent = 'Something went wrong rendering the page: ' + e.message; throw e; }
