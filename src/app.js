@@ -160,11 +160,12 @@
       body = el('div', { class: 'rootcard' }, el('p', { class: 'eyebrow' }, 'Gaps, not wrong ideas'), el('h2', {}, `${wrong} misses with no single pattern.`), el('p', {}, 'None of the wrong answers matched a known misconception, or they were guesses. These need teaching, not correcting.'));
     } else {
       const f = r.rootFamily, fam = p.families[f.id], ms = Object.values(r.misconceptions).filter((m) => m.family === f.id).sort((a, b) => b.weight - a.weight), max = Math.max(...Object.values(r.misconceptions).map((m) => m.weight));
-      body = el('div', { class: 'rootcard' }, el('p', { class: 'eyebrow' }, 'Root cause found'), el('h2', {}, fam.name),
+      const confirmed = ms.some((m) => m.firm), strong = f.qids.length >= 2;
+      body = el('div', { class: 'rootcard' + (confirmed ? '' : ' soft') }, el('p', { class: 'eyebrow' }, confirmed ? 'Root cause found' : strong ? 'Likely root cause' : 'A lead to check'), el('h2', {}, fam.name),
         el('p', { class: 'explained' }, el('b', {}, `${r.explained} of your ${wrong}`), ` wrong answer${wrong > 1 ? 's' : ''} trace back to this${r.explained === wrong ? ': all of them' : ''}.`),
         el('p', {}, fam.desc),
-        f.qids.length < 2 ? el('p', { class: 'warn' }, 'Only one question points here, so treat this as a lead, not a verdict.') : null,
-        el('ul', { class: 'mlist' }, ms.map((m) => el('li', {}, el('div', { class: 'mhead' }, el('b', {}, p.misconceptions[m.id].name), el('span', { class: 'pill ' + (m.repaired ? 'fixed' : m.firm ? 'firm' : 'wob') }, m.repaired ? 'repaired' : m.firm ? 'firm belief' : 'wobbly')), evBar(m, max), el('small', { class: 'muted' }, `${m.qids.length} question${m.qids.length > 1 ? 's' : ''}`)))),
+        f.qids.length < 2 ? el('p', { class: 'warn' }, 'Only one question points here, so treat this as a lead, not a verdict.') : (!confirmed ? el('p', { class: 'warn' }, 'The pattern repeats, but you were not certain on every one of those answers. Treat it as a strong hint, and confirm with the re-test.') : null),
+        el('ul', { class: 'mlist' }, ms.map((m) => el('li', {}, el('div', { class: 'mhead' }, el('b', {}, p.misconceptions[m.id].name), el('span', { class: 'pill ' + (m.repaired ? 'fixed' : m.firm ? 'firm' : 'wob') }, m.repaired ? 'repaired' : m.firm ? 'held belief' : m.lead ? 'one sign' : 'wobbly')), evBar(m, max), el('small', { class: 'muted' }, `${m.qids.length} question${m.qids.length > 1 ? 's' : ''}`)))),
         Object.values(r.families).length > 1 ? el('p', { class: 'muted' }, 'Also found: ' + r.familyList.slice(1).map((x) => p.families[x.id].name).join(', ') + '.') : null);
     }
     const left = st.repaired.length, queue = r.repairQueue.filter((m) => !st.repaired.includes(m));
@@ -194,22 +195,37 @@
       const rowOf = {}; cols[0].forEach((id, i) => { rowOf[id] = i; });
       for (let ci = 1; ci < cols.length; ci++) { const bary = (id) => { const pr = p.concepts.find((c) => c.id === id).prereqs || []; return pr.length ? pr.reduce((a, x) => a + rowOf[x], 0) / pr.length : 0; }; cols[ci].sort((a, b) => bary(a) - bary(b)); cols[ci].forEach((id, i) => { rowOf[id] = i; }); }
       const maxRows = Math.max(...cols.map((c) => c.length));
-      const NW = vertical ? Math.max(92, Math.min(130, (W - 24) / maxRows - 10)) : 158, NH = vertical ? 64 : 62;
-      const H = vertical ? maxD * (NH + 38) + 10 : Math.max(210, maxRows * (NH + 18) + 16);
-      box.style.height = H + 'px';
+      const NW = vertical ? Math.max(66, Math.min(130, (W - 44) / maxRows - 6)) : 158, NH = vertical ? 64 : 62, BAND = 38;
+      const H = vertical ? maxD * (NH + BAND) + 10 : Math.max(210, maxRows * (NH + 18) + 16);
+      box.style.height = H + 'px'; box.classList.toggle('tight', NW < 90);
       const pos = {};
       cols.forEach((c, ci) => c.forEach((id, ri) => {
-        if (vertical) pos[id] = { x: (W / c.length) * (ri + 0.5) - NW / 2, y: 5 + ci * (NH + 38) };
+        if (vertical) pos[id] = { x: 22 + ((W - 44) / c.length) * (ri + 0.5) - NW / 2, y: 5 + ci * (NH + BAND) };
         else pos[id] = { x: 6 + ci * ((W - NW - 12) / Math.max(1, maxD - 1)), y: (H / c.length) * (ri + 0.5) - NH / 2 };
       }));
       const svg = s('svg', { width: W, height: H, class: 'edges', 'aria-hidden': 'true' });
       svg.append(s('defs', {}, ...['n', 'hot'].map((k) => s('marker', { id: 'ah-' + k, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto-start-reverse' }, s('path', { d: 'M0 0L10 5L0 10z', class: 'ah ' + k })))));
       const trouble = (id) => ['misconception', 'gap'].includes(r.concepts[id].status);
+      const lanes = { a: 0, b: 0 };   // long edges ride in a free lane along the edge of the graph, never behind a node
       p.concepts.forEach((c) => (c.prereqs || []).forEach((pr) => {
-        const a = pos[pr], b = pos[c.id], hot = trouble(pr) && trouble(c.id);
-        const x1 = vertical ? a.x + NW / 2 : a.x + NW, y1 = vertical ? a.y + NH : a.y + NH / 2, x2 = vertical ? b.x + NW / 2 : b.x, y2 = vertical ? b.y : b.y + NH / 2;
-        const dd = vertical ? `M${x1} ${y1} C ${x1} ${(y1 + y2) / 2}, ${x2} ${(y1 + y2) / 2}, ${x2} ${y2 - 2}` : `M${x1} ${y1} C ${(x1 + x2) / 2} ${y1}, ${(x1 + x2) / 2} ${y2}, ${x2 - 2} ${y2}`;
-        svg.append(s('path', { d: dd, class: 'edge' + (hot ? ' hot' : ''), 'marker-end': `url(#ah-${hot ? 'hot' : 'n'})` }));
+        const a1 = pos[pr], b1 = pos[c.id], hot = trouble(pr) && trouble(c.id), span = d[c.id] - d[pr];
+        let dd;
+        if (vertical) {
+          const x1 = a1.x + NW / 2, y1 = a1.y + NH, x2 = b1.x + NW / 2, y2 = b1.y;
+          if (span <= 1) dd = `M${x1} ${y1} C ${x1} ${(y1 + y2) / 2}, ${x2} ${(y1 + y2) / 2}, ${x2} ${y2 - 2}`;
+          else {
+            const left = (x1 + x2) / 2 < W / 2, k = left ? lanes.a++ : lanes.b++, lx = left ? 6 + k * 5 : W - 6 - k * 5, m1 = y1 + BAND / 2, m2 = y2 - BAND / 2;
+            dd = `M${x1} ${y1} C ${x1} ${m1}, ${lx} ${y1 + 4}, ${lx} ${m1 + 8} L ${lx} ${m2 - 8} C ${lx} ${y2 - 4}, ${x2} ${m2}, ${x2} ${y2 - 2}`;
+          }
+        } else {
+          const x1 = a1.x + NW, y1 = a1.y + NH / 2, x2 = b1.x, y2 = b1.y + NH / 2;
+          if (span <= 1) dd = `M${x1} ${y1} C ${(x1 + x2) / 2} ${y1}, ${(x1 + x2) / 2} ${y2}, ${x2 - 2} ${y2}`;
+          else {
+            const top = (y1 + y2) / 2 < H / 2, k = top ? lanes.a++ : lanes.b++, ly = top ? 6 + k * 5 : H - 6 - k * 5;
+            dd = `M${x1} ${y1} C ${x1 + 22} ${y1}, ${x1 + 14} ${ly}, ${x1 + 34} ${ly} L ${x2 - 34} ${ly} C ${x2 - 14} ${ly}, ${x2 - 22} ${y2}, ${x2 - 2} ${y2}`;
+          }
+        }
+        svg.append(s('path', { d: dd, class: 'edge' + (hot ? ' hot' : ''), 'data-from': pr, 'data-to': c.id, 'marker-end': `url(#ah-${hot ? 'hot' : 'n'})` }));
       }));
       box.append(svg);
       let delay = 0;
@@ -242,7 +258,7 @@
     const nav = el('ol', { class: 'phases' }, phases.map((t, i) => el('li', { class: i === st.rp ? 'now' : i < st.rp ? 'done' : '' }, t)));
     let body;
     if (st.rp === 0) body = [el('div', { class: 'two' }, el('div', { class: 'note feels' }, el('small', {}, 'Why it feels right'), el('p', {}, m.feels)), el('div', { class: 'note breaks' }, el('small', {}, 'Where it breaks'), el('p', {}, m.breaks))), el('button', { class: 'btn', type: 'button', id: 'next-poke', onclick: () => go(() => { st.rp = 1; }) }, 'Let me poke it →')];
-    else if (st.rp === 1) body = [m.widget ? el('div', { class: 'widget' }, renderWidget(m.widget)) : null, el('div', { class: 'note fix' }, el('small', {}, 'The fix'), el('p', {}, m.fix)), el('button', { class: 'btn', type: 'button', id: 'next-retest', onclick: () => go(() => { st.rp = 2; }) }, 'Re-test me →')];
+    else if (st.rp === 1) body = [m.widget ? el('div', { class: 'widget' }, renderWidget(m.widget)) : null, el('div', { class: 'note fix' }, el('small', {}, 'The fix'), el('p', {}, m.fix)), sourceList(m), el('button', { class: 'btn', type: 'button', id: 'next-retest', onclick: () => go(() => { st.rp = 2; }) }, 'Re-test me →')];
     else body = [el('p', { class: 'muted' }, 'A fresh question on the same idea. Say how sure you are, honestly.'), questionCard(m.retest, (choice, conf) => {
       const o = m.retest.options[choice];
       if (o.correct) { if (!st.repaired.includes(mid)) st.repaired.push(mid); st.pending = st.pending.filter((x) => x !== mid); save(); confetti(); go(() => { st.rp = 3; st.lastOK = true; }); }
@@ -258,6 +274,10 @@
     }
     return el('div', { class: 'wrap narrow' }, el('p', { class: 'eyebrow' }, `Repair ${Math.min(st.ri + 1, total)} of ${total} · ${p.families[m.family].name}`), el('h1', { class: 'rtitle' }, m.name), nav, el('div', { class: 'rbody' }, body));
   }
+  function sourceList(m) {
+    if (!m.sources || !m.sources.length) return null;
+    return el('details', { class: 'sources' }, el('summary', {}, `Sources (${m.sources.length})`), el('ul', {}, m.sources.map((x) => el('li', {}, el('a', { href: x.url, target: '_blank', rel: 'noopener noreferrer' }, x.label)))));
+  }
   function endRepair() { st.screen = 'results'; st.tab = 'bt'; return results(); }
 
   /* ---------- receipt ---------- */
@@ -267,7 +287,8 @@
       app: 'Backtrace', pack: p.title, date: new Date().toISOString().slice(0, 10),
       score: `${r.correct}/${r.total}`,
       rootCause: r.rootFamily ? { name: p.families[r.rootFamily.id].name, explains: `${r.explained} of ${r.wrongQ.length} wrong answers` } : null,
-      misconceptions: Object.values(r.misconceptions).map((m) => ({ name: p.misconceptions[m.id].name, evidence: m.qids.length + ' question(s)', held: m.firm ? 'firm belief' : 'wobbly', status: st.repaired.includes(m.id) ? 'repaired and re-tested' : st.pending.includes(m.id) ? 'needs another look' : 'open' })),
+      misconceptions: Object.values(r.misconceptions).map((m) => ({ name: p.misconceptions[m.id].name, evidence: m.qids.length + ' question(s)', held: m.firm ? 'held belief' : m.lead ? 'one sign' : 'wobbly', status: st.repaired.includes(m.id) ? 'repaired and re-tested' : st.pending.includes(m.id) ? 'needs another look' : 'open' })),
+      responses: p.questions.filter((q) => st.answers[q.id]).map((q) => ({ q: q.id, concept: q.concept, choice: st.answers[q.id].choice, correct: !!q.options[st.answers[q.id].choice].correct, tag: q.options[st.answers[q.id].choice].m || null, confidence: ['guessing', 'pretty sure', 'certain'][st.answers[q.id].conf] })),
       shakyAnswers: r.shakyQ.length, note: 'Generated in the learner\'s browser. Contains no name, email or account.'
     };
   }

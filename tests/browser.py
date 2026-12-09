@@ -28,6 +28,16 @@ def idx_m(q, ms):
             if o.get('m') == m: return i
     return idx_correct(q)
 
+EDGE_JS = '''(() => { const box = document.querySelector('.graph'); const nodes = [...box.querySelectorAll('.node')].map(n => ({id: n.dataset.id, x: n.offsetLeft, y: n.offsetTop, w: n.offsetWidth, h: n.offsetHeight}));
+  const bad = []; box.querySelectorAll('path.edge').forEach(p => { const L = p.getTotalLength(); for (let i = 3; i < L - 6; i += 3) { const pt = p.getPointAtLength(i); for (const n of nodes) { if (n.id === p.dataset.from || n.id === p.dataset.to) continue; if (pt.x > n.x - 1 && pt.x < n.x + n.w + 1 && pt.y > n.y - 1 && pt.y < n.y + n.h + 1) { bad.push(p.dataset.from + '->' + p.dataset.to + ' hits ' + n.id); break; } } } });
+  return [...new Set(bad)]; })()'''
+async def check_edges(pg, label):
+    await pg.wait_for_selector('.node'); await pg.wait_for_timeout(700)
+    bad = await pg.evaluate(EDGE_JS)
+    check(not bad, f'{label}: no edge passes behind a node {bad}')
+    ovf = await pg.evaluate('[...document.querySelectorAll(".graph .node")].filter(n=>[...n.children].some(c=>{const a=c.getBoundingClientRect(),b=n.getBoundingClientRect();return a.right>b.right+0.5||a.bottom>b.bottom+0.5||a.top<b.top-0.5||c.scrollWidth>c.clientWidth+1})).map(n=>n.dataset.id)')
+    check(not ovf, f'{label}: no text overflows its node {ovf}')
+
 async def scenario(browser, vw, label):
     ctx = await browser.new_context(viewport={'width': vw, 'height': 900 if vw > 600 else 780}, device_scale_factor=1)
     pg = await ctx.new_page()
@@ -45,7 +55,9 @@ async def scenario(browser, vw, label):
     await pg.wait_for_selector('.rootcard')
     t = await pg.inner_text('.rootcard')
     check('Whole-number thinking' in t, f'{label}: root cause names whole-number thinking')
-    check('9 of your 9' in t, f'{label}: 9 of 9 explained ({t[:160]!r})')
+    nw = await pg.evaluate('(()=>{const W=["m_longer","m_bigden","m_digits","m_addparts","m_ops"];return window.BT.PACKS[0].questions.filter(q=>q.options.some(o=>W.includes(o.m))).length})()')
+    check(f'{nw} of your {nw}' in t, f'{label}: {nw} of {nw} explained ({t[:160]!r})')
+    check('root cause found' in t.lower(), f'{label}: confirmed root cause for a certain, repeated pattern')
     sw = await pg.evaluate('document.documentElement.scrollWidth'); check(sw <= vw + 1, f'{label}: no overflow results ({sw})')
     await pg.wait_for_selector('.node'); await pg.wait_for_timeout(900)
     check(await pg.locator('.node').count() == 8, f'{label}: 8 graph nodes')
@@ -55,8 +67,9 @@ async def scenario(browser, vw, label):
     ok = all(b[0] >= -1 and b[0] + b[2] <= b[4] + 1 and b[1] >= -1 and b[1] + b[3] <= b[5] + 1 for b in boxes); check(ok, f'{label}: nodes inside graph box')
     ov = any(a is not b and not (a[0]+a[2] <= b[0]+1 or b[0]+b[2] <= a[0]+1 or a[1]+a[3] <= b[1]+1 or b[1]+b[3] <= a[1]+1) for a in boxes for b in boxes)
     check(not ov, f'{label}: nodes do not overlap')
+    await check_edges(pg, f'{label} math')
     await pg.screenshot(path=f'/tmp/ct-{label}-results.png', full_page=True)
-    await pg.click('.tab[data-tab="score"]'); check('6/10' in await pg.inner_text('.scorecard') or '1/10' in await pg.inner_text('.scorecard'), f'{label}: score tab shows a score')
+    await pg.click('.tab[data-tab="score"]'); check('/16' in await pg.inner_text('.scorecard'), f'{label}: score tab shows a score')
     await pg.click('.tab[data-tab="bt"]')
     # repair loop for all
     await pg.click('#start-repair')
@@ -97,9 +110,10 @@ async def scenario(browser, vw, label):
     await run_quiz(pg, 'cyber', lambda i, q: idx_correct(q))
     await pg.wait_for_selector('.rootcard'); check('No wrong ideas found' in await pg.inner_text('.rootcard'), f'{label}: perfect cyber run')
     await pg.click('#brand')
-    await run_quiz(pg, 'cyber', lambda i, q: idx_m(q, ['m_padlock', 'm_shield', 'm_urgent', 'm_complex']))
+    await run_quiz(pg, 'cyber', lambda i, q: idx_m(q, ['m_padlock', 'm_shield', 'm_urgent', 'm_lookalike', 'm_complex']))
     await pg.wait_for_selector('.rootcard'); await pg.wait_for_timeout(900)
     check('Badge thinking' in await pg.inner_text('.rootcard'), f'{label}: cyber badge thinking found')
+    await check_edges(pg, f'{label} cyber')
     await pg.screenshot(path=f'/tmp/ct-{label}-cyber.png', full_page=True)
     await pg.click('.node.root >> nth=0'); check(await pg.locator('.detail .evid li').count() >= 1, f'{label}: node detail shows evidence')
     # widgets in cyber repair
@@ -109,6 +123,10 @@ async def scenario(browser, vw, label):
         if not await pg.locator('#next-poke').count(): break
         await pg.click('#next-poke'); await pg.wait_for_selector('.widget')
         cls = await pg.evaluate('document.querySelector(".widget > div").className'); seen.add(cls)
+        check(await pg.locator('.sources a[href^="https://"]').count() >= 1, f'{label}: repair card lists https sources')
+        if await pg.locator('.wg-dom').count():
+            await pg.fill('.wg-dom input', 'https://login.shop.example/signin'); await pg.wait_for_timeout(100)
+            check('shop.example' in await pg.inner_text('.wg-dom .wg-big'), f'{label}: domain reader finds the real domain')
         for b in await pg.locator('.widget button.btn').all():
             for _i in range(5):
                 if await b.is_visible(): await b.click()
@@ -121,7 +139,13 @@ async def scenario(browser, vw, label):
     check(len(seen) >= 3, f'{label}: several widget kinds exercised {seen}')
     # keyboard: 1 picks first option, 2 = pretty sure
     await pg.click('#brand'); await pg.click('[data-pack="numbers"]'); await pg.keyboard.press('1'); await pg.keyboard.press('2')
-    check('question 2 of 10' in (await pg.inner_text('.eyebrow')).lower(), f'{label}: keyboard answers a question')
+    check('question 2 of 16' in (await pg.inner_text('.eyebrow')).lower(), f'{label}: keyboard answers a question')
+    # evidence page
+    await pg.goto(BASE + 'evidence.html'); await pg.wait_for_selector('table')
+    check(await pg.locator('h1').count() == 1 and await pg.locator('table').count() == 3, f'{label}: evidence page renders its tables')
+    sw = await pg.evaluate('document.documentElement.scrollWidth'); check(sw <= vw + 1, f'{label}: no horizontal overflow on evidence page ({sw})')
+    check('has not been done' in (await pg.inner_text('main')).lower() or 'planned, not done' in (await pg.inner_text('main')).lower(), f'{label}: evidence page says the pilot is not done')
+    await pg.goto(BASE); await pg.wait_for_function('window.BT && window.BT.ready')
     # custom pack + XSS
     await pg.click('#brand'); await pg.click('.custom summary')
     await pg.fill('#custom-json', '{bad'); await pg.click('#custom-go'); check(await pg.locator('.errs li').count() == 1, f'{label}: invalid JSON reported')
@@ -143,7 +167,7 @@ async def scenario(browser, vw, label):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
-        for vw, label in [(1280, 'desktop'), (375, 'mobile')]: await scenario(b, vw, label)
+        for vw, label in [(1280, 'desktop'), (375, 'mobile'), (320, 'small')]: await scenario(b, vw, label)
         await b.close()
     print(f'passed {passes}, failed {len(fails)}')
     sys.exit(1 if fails else 0)

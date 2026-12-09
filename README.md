@@ -11,7 +11,7 @@ A quiz tells a learner "6 out of 10". It cannot say *why*. (In 2024, 27% of U.S.
 3. **Repair and re-test.** For each wrong idea: *why it feels right*, *where it breaks*, an interactive demo to poke (number lines, a pizza cutter, a live SHA-256, a guess-space calculator), then a fresh re-test question. The map updates as ideas are repaired.
 4. **Learning receipt.** A short, anonymous summary a learner can hand to a teacher or tutor.
 
-Two packs ship: **Fractions & Decimals** (any learner) and **Cyber Basics** (what a padlock, a VPN or a symbol-heavy password actually protects). A teacher can paste their own pack as JSON.
+Two packs ship: **Fractions & Decimals** (16 questions, 6 misconceptions) and **Cyber Basics** (18 questions, 8 misconceptions) (what a padlock, a VPN, a convincing-looking sender or a symbol-heavy password actually protects; every claim is linked to NIST, CISA, OWASP, FBI IC3, EFF or Mozilla, and audited in docs/SOURCE-AUDIT.md). A teacher can paste their own pack as JSON.
 
 ## Run it
 
@@ -19,7 +19,7 @@ No build, no dependencies, no network calls.
 
 ```bash
 python3 -m http.server 8765      # then open http://localhost:8765/
-npm test                          # 16 engine tests (node:test)
+npm test                          # 19 engine tests (node:test)
 node tests/sim.js                 # simulated-learner evaluation
 python tests/browser.py http://localhost:8765/   # end-to-end browser checks (Playwright + Chrome)
 ```
@@ -32,11 +32,11 @@ python tests/browser.py http://localhost:8765/   # end-to-end browser checks (Pl
 - Misconceptions roll up into **families** (a shared underlying habit). The family with the most evidence is the **root cause**, and the report says how many wrong answers it explains.
 - A concept is **solid**, **shaky** (right but guessed), a **wrong idea** (confident and wrong, tagged), a **gap** (wrong without a pattern or a guess), or **repaired** (re-tested correctly).
 - A troubled concept with a troubled prerequisite is a **symptom**; the repair queue starts with the earliest prerequisite problem.
-- Where only one question points to a family, the app says it is a lead, not a verdict.
+- A misconception is called a **held belief** only if it shows up on **2 or more questions and every one of those answers was rated certain**. Anything less is shown as a lead or a likely cause, never an unqualified verdict. (Measured effect in docs/EVALUATION.md: guessers falsely told they hold a belief fell from 29-33% to 2-3%, at the cost of a stricter label.)
 
 ## Evaluation (honest version)
 
-See [docs/EVALUATION.md](docs/EVALUATION.md). In short: on **simulated** learners with planted misconceptions the engine recovers the planted idea 86-97% of the time (a first-wrong-answer baseline gets 69-84%). That is an upper bound, because the simulated learners follow the model the engine assumes. **It has not been tested on real students yet**; the pilot plan is in the same file.
+See [docs/EVALUATION.md](docs/EVALUATION.md) (also summarised on the live site's *How we know* page). On **simulated** learners with a planted misconception the engine names it 90-99% of the time (a first-wrong-answer baseline gets 63-84%). Random guessers falsely labelled "held belief": 2-3% (29-33% before the two-question rule). The price: the strict "held belief" label is only recovered for 25-27% of planted learners; the top diagnosis is unaffected. All of this is an upper bound, because the simulated learners follow the model the engine assumes and the rule was tuned on the same simulator. **It has not been tested on real students yet**; the pilot protocol (sample sizes, metrics, threats to validity, timeline) is in the same file.
 
 ## Safe by design (cyber security angle)
 
@@ -46,11 +46,11 @@ See [docs/EVALUATION.md](docs/EVALUATION.md). In short: on **simulated** learner
 
 ## Writing a pack
 
-A pack is JSON/JS data: `concepts` (with `prereqs`), `families`, `misconceptions` (each with `feels`, `breaks`, `fix`, optional `widget`, and a `retest` question), and `questions` whose wrong options carry `m: "misconceptionId"`. Use **Insert template** in the app's "Teacher?" box for a valid starting point. Widgets available: `placetable`, `numberline`, `cutter`, `fracadd`, `strips`, `urlbar`, `steps`, `hashdemo`, `guesscalc`.
+A pack is JSON/JS data: `concepts` (with `prereqs`), `families`, `misconceptions` (each with `feels`, `breaks`, `fix`, optional `widget`, and a `retest` question), and `questions` whose wrong options carry `m: "misconceptionId"`. Use **Insert template** in the app's "Teacher?" box for a valid starting point. Each misconception can also list `sources` (label + https URL). Widgets available: `placetable`, `numberline`, `cutter`, `fracadd`, `strips`, `urlbar`, `steps`, `hashdemo`, `guesscalc`, `domainread`.
 
 ## AI disclosure
 
-Built with AI coding assistance (Grok Bot). The idea, pack content and design decisions were reviewed and accepted by the author; all tests and the simulation were run and read by the author before submission. Pack content is authored from commonly documented misconceptions and has had no expert review yet.
+Built with AI coding assistance (Grok Bot). The idea, pack content and design decisions were reviewed and accepted by the author; the tests and the simulation are in the repo and reproduce with the commands above. Pack content is authored from commonly documented misconceptions and has had no expert review yet.
 
 ## Files
 
@@ -61,7 +61,8 @@ src/packs.js      the two built-in packs
 src/widgets.js    interactive demos
 src/app.js        UI
 tests/            engine.test.js, sim.js, browser.py, shots.py
-docs/             EVALUATION.md, sim-results.md
+docs/             EVALUATION.md, SOURCE-AUDIT.md, sim-results.md
+evidence.html     "How we know" page (summary of docs/EVALUATION.md)
 ```
 
 ## Reference

@@ -182,7 +182,25 @@
     }
     input.addEventListener('input', draw);
     const tryBtn = h('button', { class: 'btn ghost sm', type: 'button', onclick: () => { dec.textContent = 'There is no key to decrypt with. All an attacker can do is guess inputs, hash them, and compare. Try typing different text and see: nothing points back to the original.'; } }, 'Try to decrypt it');
-    out.append(h('label', { class: 'wg-label' }, 'Type anything ', input), h('p', { class: 'muted' }, 'SHA-256 of your text (computed in your browser, never sent anywhere):'), a, h('p', { class: 'muted' }, 'SHA-256 of your text plus one dot:'), b, note, h('div', { class: 'wg-row' }, tryBtn), dec);
+    out.append(h('label', { class: 'wg-label' }, 'Type anything ', input), h('p', { class: 'muted' }, 'SHA-256 of your text (computed in your browser, never sent anywhere). SHA-256 is used here only to show one-way and the avalanche effect: real password storage uses slow, salted hashes such as Argon2id (OWASP).'), a, h('p', { class: 'muted' }, 'SHA-256 of your text plus one dot:'), b, note, h('div', { class: 'wg-row' }, tryBtn), dec);
+    draw();
+    return out;
+  };
+
+  W.domainread = (spec) => {
+    const out = h('div', { class: 'wg-dom' });
+    const input = h('input', { class: 'wg-input wide', value: spec.url, maxlength: '120', spellcheck: 'false', 'aria-label': 'Type or paste a web address' });
+    const view = h('div', { class: 'dom-view', 'aria-live': 'polite' }), msg = h('p', { class: 'wg-big' });
+    const TWO = new Set(['co.uk', 'org.uk', 'ac.uk', 'gov.uk', 'com.au', 'co.jp', 'co.in', 'com.br']);
+    function draw() {
+      let u; try { u = new URL(/^[a-z]+:\/\//i.test(input.value.trim()) ? input.value.trim() : 'https://' + input.value.trim()); } catch (e) { view.replaceChildren(h('span', { class: 'muted' }, 'Type a web address, for example https://login.shop.example/signin')); msg.textContent = ''; return; }
+      const labels = u.hostname.split('.'), keep = labels.length > 2 && TWO.has(labels.slice(-2).join('.')) ? 3 : 2, cut = Math.max(0, labels.length - keep);
+      const real = labels.slice(cut).join('.'), front = labels.slice(0, cut).join('.');
+      view.replaceChildren(h('span', { class: 'dom-dim' }, u.protocol + '//'), front ? h('span', { class: 'dom-front' }, front + '.') : null, h('b', { class: 'dom-real' }, real), h('span', { class: 'dom-dim' }, u.pathname + u.search));
+      msg.textContent = front ? `This is a page on ${real}. "${front}" is only a label in front of it.` : `This is ${real} itself.`;
+    }
+    input.addEventListener('input', draw);
+    out.append(h('label', { class: 'wg-label' }, 'Paste an address ', input), view, msg, h('p', { class: 'muted' }, 'Rule of thumb: read the host from the right, stopping at the first single slash. This simple version handles common cases; browsers use the Public Suffix List for the exact answer.'));
     draw();
     return out;
   };

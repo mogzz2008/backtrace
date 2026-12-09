@@ -8,7 +8,7 @@
   // How much a wrong answer counts as evidence, by the learner's stated confidence.
   // 0 = guessing, 1 = pretty sure, 2 = certain. A confident wrong answer is a held belief; a guess is a gap.
   const CONF_WEIGHT = [0.4, 0.7, 1.0];
-  const WIDGETS = ['placetable', 'numberline', 'cutter', 'fracadd', 'strips', 'urlbar', 'steps', 'hashdemo', 'guesscalc'];
+  const WIDGETS = ['placetable', 'numberline', 'cutter', 'fracadd', 'strips', 'urlbar', 'steps', 'hashdemo', 'guesscalc', 'domainread'];
 
   function validatePack(p) {
     const errs = [];
@@ -43,6 +43,7 @@
       if (!isStr(m.name, 80)) errs.push(`misconception ${mid}: name required`);
       if (!p.families[m.family]) errs.push(`misconception ${mid}: unknown family ${m.family}`);
       for (const k of ['feels', 'breaks', 'fix']) if (!isStr(m[k], 500)) errs.push(`misconception ${mid}: ${k} required`);
+      if (m.sources && (!Array.isArray(m.sources) || m.sources.some((x) => !isStr(x.label, 200) || !/^https:\/\//.test(x.url || ''))) ) errs.push(`misconception ${mid}: sources need a label and an https url`);
       if (m.widget && !WIDGETS.includes(m.widget.type)) errs.push(`misconception ${mid}: unknown widget ${m.widget.type}`);
       if (m.retest) errs.push(...checkQ(m.retest, `retest of ${mid}`, p, false));
       else errs.push(`misconception ${mid}: retest question required`);
@@ -137,7 +138,9 @@
     // Misconception summaries
     Object.values(res.misconceptions).forEach((m) => {
       m.weight = Math.round(m.weight * 100) / 100;
-      m.firm = m.confs.reduce((s, x) => s + CONF_WEIGHT[x], 0) / m.confs.length >= 0.95;
+      // One confident miss is a lead. A held belief needs the same idea on at least two different questions, all rated certain.
+      m.lead = m.qids.length < 2;
+      m.firm = !m.lead && m.confs.reduce((s, x) => s + CONF_WEIGHT[x], 0) / m.confs.length >= 0.95;
       m.family = p.misconceptions[m.id].family;
       m.repaired = repaired.has(m.id);
     });

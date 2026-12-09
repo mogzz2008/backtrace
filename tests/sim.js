@@ -65,15 +65,23 @@ function run(N = 400) {
       if (top2.includes(mids[a]) && top2.includes(mids[b])) both++;
     }
     rows.push({ pack: pack.title, kind: 'two planted ideas, both recovered in top 2', pApply: 0.9, n: pn, top1: both / pn });
-    // random guessers: do we wrongly call it a firm belief?
-    let g = 0, ours = 0, naive = 0; const r2 = rng(5);
-    for (let i = 0; i < 2000; i++) {
-      const ans = guesser(pack, r2), d = BT.diagnose(pack, ans);
-      g++;
-      if (Object.values(d.misconceptions).some((m) => m.firm)) ours++;
-      if (Object.keys(d.misconceptions).length) naive++;
+    // learners with NO planted misconception: how often does each rule wrongly report a held belief?
+    for (const [label, gen] of [['random guessers', (r) => guesser(pack, r)], ['competent learners (90% right, rest are slips)', (r) => learner(pack, [], 0, r)]]) {
+      const r2 = rng(5); const N2 = 3000; const c = { tag: 0, conf1: 0, two: 0, full: 0, root2: 0 };
+      for (let i = 0; i < N2; i++) {
+        const ans = gen(r2), d = BT.diagnose(pack, ans), ms = Object.values(d.misconceptions);
+        if (ms.length) c.tag++;                                              // tag-only: any tagged wrong answer
+        if (ms.some((m) => m.confs.some((x) => x === 2))) c.conf1++;         // + confidence only (the earlier rule)
+        if (ms.some((m) => m.qids.length >= 2)) c.two++;                     // + two-question rule only
+        if (ms.some((m) => m.firm)) c.full++;                                // full rule: two questions AND all rated certain
+        if (d.rootFamily && d.rootFamily.qids.length >= 2) c.root2++;        // a root-cause card backed by 2+ questions
+      }
+      rows.push({ pack: pack.title, kind: 'false-positive', who: label, n: N2, tag: c.tag / N2, conf1: c.conf1 / N2, two: c.two / N2, full: c.full / N2, root2: c.root2 / N2 });
     }
-    rows.push({ pack: pack.title, kind: 'random guessers wrongly labelled "firm belief"', n: g, ours: ours / g, naive: naive / g });
+    // recall of the "held belief" label when the idea really is planted (applied 90% of the time)
+    { let n = 0, hit = 0; const r3 = rng(11);
+      mids.forEach((mid) => { for (let i = 0; i < 300; i++) { const d = BT.diagnose(pack, learner(pack, [mid], 0.9, r3)); if (!d.misconceptions[mid]) continue; n++; if (d.misconceptions[mid].firm) hit++; } });
+      rows.push({ pack: pack.title, kind: 'firm-recall', n, v: hit / n }); }
   }
   return rows;
 }
@@ -83,6 +91,8 @@ const out = ['| Pack | Simulated learners | Planted idea applied | n | Top-1 cor
 for (const r of rows.filter((x) => x.kind === 'single planted idea')) out.push(`| ${r.pack} | one planted idea | ${pct(r.pApply)} of the time | ${r.n} | **${pct(r.top1)}** | **${pct(r.fam)}** | ${pct(r.base)} | ${pct(r.root)} |`);
 out.push('', '| Pack | Test | n | Result |', '|---|---|---|---|');
 for (const r of rows.filter((x) => x.kind.startsWith('two'))) out.push(`| ${r.pack} | ${r.kind} (applied 90%) | ${r.n} | **${pct(r.top1)}** |`);
-for (const r of rows.filter((x) => x.kind.startsWith('random'))) out.push(`| ${r.pack} | ${r.kind} | ${r.n} | Backtrace (uses confidence): **${pct(r.ours)}**; tag-only baseline flags **${pct(r.naive)}** |`);
+for (const r of rows.filter((x) => x.kind === 'firm-recall')) out.push(`| ${r.pack} | planted idea correctly labelled "held belief" (applied 90%) | ${r.n} | **${pct(r.v)}** |`);
+out.push('', '**False positives**: learners with no planted misconception who are wrongly told they hold one. Each column adds a rule.', '', '| Pack | Learner | n | Any tagged wrong answer (tag-only) | + confidence only | + two-question rule only | **Full rule: 2+ questions, all rated certain**|', '|---|---|---|---|---|---|---|');
+for (const r of rows.filter((x) => x.kind === 'false-positive')) out.push(`| ${r.pack} | ${r.who} | ${r.n} | ${pct(r.tag)} | ${pct(r.conf1)} | ${pct(r.two)} | **${pct(r.full)}** |`);
 console.log(out.join('\n'));
 if (process.argv.includes('--write')) require('fs').writeFileSync(__dirname + '/../docs/sim-results.md', out.join('\n') + '\n');

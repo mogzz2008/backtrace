@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>How we know: Backtrace evaluation</title>
+<meta name="description" content="What Backtrace has measured on simulated learners, what it has not, and the pilot protocol for testing it with real learners.">
+<meta name="theme-color" content="#070b16">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b16'/%3E%3Cpath d='M7 22l6-6 4 4 8-9' stroke='%23c5ff4a' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<a class="skip" href="#app">Skip to content</a>
+<header class="top">
+  <a class="brand" href="index.html" aria-label="Backtrace home"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f1730"/><path d="M7 22l6-6 4 4 8-9" stroke="#c5ff4a" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Backtrace</span></a>
+  <span class="tag">How we know</span>
+</header>
+<main id="app" tabindex="-1" class="wrap ev">
+  <p class="eyebrow">Evidence, honestly</p>
+  <h1>What has been measured, and what has not</h1>
+  <p class="lead">Nothing here involves a real student yet. The numbers below come from <b>simulated learners</b> that follow the same model the engine assumes, so they are an upper bound that checks the engine's logic. The part that matters is the pilot plan at the bottom.</p>
+
+  <h2 class="sec">1. Simulation: does the engine name the planted idea?</h2>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Pack</th><th>Planted idea applied</th><th>Top diagnosis correct</th><th>First-wrong-answer baseline</th></tr></thead>
+    <tbody>
+      <tr><td>Fractions &amp; Decimals</td><td>90% / 75% / 60%</td><td><b>99% / 97% / 94%</b></td><td>84% / 84% / 81%</td></tr>
+      <tr><td>Cyber Basics</td><td>90% / 75% / 60%</td><td><b>97% / 93% / 90%</b></td><td>64% / 63% / 63%</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 class="sec">2. A weakness we found, and the trade-off</h2>
+  <p>Earlier, <b>29% (math) and 33% (cyber)</b> of random guessers were told they held a "firm belief". Adding more questions alone made it <i>worse</i> (49% and 66%), because a guesser gets more chances to hit a tagged wrong option. What worked was a stricter rule: a <b>held belief</b> needs <b>2+ questions, every one rated certain</b>.</p>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Learner type</th><th>Any tagged wrong answer</th><th>Confidence only</th><th>Two-question rule only</th><th>Full rule</th></tr></thead>
+    <tbody>
+      <tr><td>Random guessers, math</td><td>100%</td><td>49%</td><td>92%</td><td><b>2%</b></td></tr>
+      <tr><td>Random guessers, cyber</td><td>100%</td><td>66%</td><td>99%</td><td><b>3%</b></td></tr>
+      <tr><td>Competent, 10% slips, math</td><td>54%</td><td>10%</td><td>4%</td><td><b>0%</b></td></tr>
+      <tr><td>Competent, 10% slips, cyber</td><td>73%</td><td>16%</td><td>6%</td><td><b>0%</b></td></tr>
+    </tbody>
+  </table></div>
+  <p class="cost"><b>The cost:</b> the strict label is also harder to earn. Only <b>25% (math) and 27% (cyber)</b> of simulated learners who really hold the idea get the "held belief" label. The top diagnosis is unchanged, so the app still names the idea and starts the repair; it just says <i>likely</i> or <i>a lead</i> instead of claiming certainty. The rule was tuned on this same simulator, which is tuning on the test set, so the pilot is its first fair test.</p>
+
+  <h2 class="sec">3. Pilot with real learners (planned, not done)</h2>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Study</th><th>Question</th><th>Design</th><th>Sample size and why</th></tr></thead>
+    <tbody>
+      <tr><td><b>A</b></td><td>Does the diagnosis match a person?</td><td>Blinded interviewer names the learner's wrong idea; compare Backtrace with the first-wrong-answer baseline (paired).</td><td>n = 50 gives about 78% power to detect 80% vs 60% agreement</td></tr>
+      <tr><td><b>B</b></td><td>Are the distractor tags reliable?</td><td>Two independent reviewers label all 71 wrong options; Cohen's kappa, bar 0.6.</td><td>71 options; kappa estimated to about ±0.10</td></tr>
+      <tr><td><b>C</b></td><td>Does repair help?</td><td>Within-learner: one idea repaired by Backtrace, one by a worked-example control; 7-day delayed test on new items.</td><td>40 learners for 80% power at a standardised difference of 0.45; recruit 60</td></tr>
+    </tbody>
+  </table></div>
+  <p>Decision rules are fixed before data, negative results will be published, and the plan lists eleven threats to validity with a mitigation for each. The plan starts with a request to the BMCC / CUNY research-ethics office; that request has not been made yet. Dates run from December 2026 to April 2027.</p>
+  <p><a class="btn" href="https://github.com/mogzz2008/backtrace/blob/main/docs/EVALUATION.md">Full protocol, timeline and threats</a> <a class="btn ghost" href="https://github.com/mogzz2008/backtrace/blob/main/docs/SOURCE-AUDIT.md">Cyber pack source audit</a> <a class="btn ghost" href="index.html">Back to the app</a></p>
+</main>
+<footer class="foot">Everything runs in your browser. No account, no tracking. · <a href="https://github.com/mogzz2008/backtrace">Source (MIT)</a></footer>
+</body>
+</html>

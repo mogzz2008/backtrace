@@ -41,13 +41,13 @@ test('the guess-space claim in the Cyber pack holds', () => {
 });
 test('a perfect, confident run finds nothing to repair', () => {
   const r = BT.diagnose(math, answerAll(math, correctIdx));
-  assert.strictEqual(r.correct, 10); assert.strictEqual(r.rootFamily, null);
+  assert.strictEqual(r.correct, math.questions.length); assert.strictEqual(r.rootFamily, null);
   assert.deepStrictEqual(r.repairQueue, []);
   assert.ok(Object.values(r.concepts).every((c) => c.status === 'solid'));
 });
 test('guessed-correct answers are flagged shaky, not solid', () => {
   const r = BT.diagnose(math, answerAll(math, correctIdx, 0));
-  assert.strictEqual(r.shakyQ.length, 10);
+  assert.strictEqual(r.shakyQ.length, math.questions.length);
   assert.ok(Object.values(r.concepts).every((c) => c.status === 'shaky'));
 });
 test('whole-number-bias learner: one root family explains every miss', () => {
@@ -55,7 +55,7 @@ test('whole-number-bias learner: one root family explains every miss', () => {
   const r = BT.diagnose(math, answerAll(math, (q) => { for (const m of ids) { const i = q.options.findIndex((o) => o.m === m); if (i >= 0) return i; } return correctIdx(q); }));
   assert.strictEqual(r.rootFamily.id, 'wnb');
   assert.strictEqual(r.explained, r.wrongQ.length);
-  assert.strictEqual(r.correct, 1); // only the place-value question is untouched by whole-number thinking
+  assert.strictEqual(r.correct, 2); // only the two place-value questions are untouched by whole-number thinking
 });
 test('score alone cannot tell two different learners apart, Backtrace can', () => {
   const a = BT.diagnose(math, answerAll(math, (q) => (['q2', 'q6'].includes(q.id) ? tagIdx('m_longer')(q) : correctIdx(q))));
@@ -65,12 +65,29 @@ test('score alone cannot tell two different learners apart, Backtrace can', () =
   assert.deepStrictEqual(b.repairQueue, ['m_addparts']);
 });
 test('confidence separates a held belief from a guess', () => {
-  const firm = BT.diagnose(math, { q2: { choice: 0, conf: 2 } });
-  const guess = BT.diagnose(math, { q2: { choice: 0, conf: 0 } });
+  const firm = BT.diagnose(math, { q2: { choice: 0, conf: 2 }, q6: { choice: 0, conf: 2 } });
+  const guess = BT.diagnose(math, { q2: { choice: 0, conf: 0 }, q6: { choice: 0, conf: 0 } });
   assert.ok(firm.misconceptions.m_longer.firm); assert.ok(!guess.misconceptions.m_longer.firm);
   assert.strictEqual(firm.concepts.cmpdec.status, 'misconception');
   assert.strictEqual(guess.concepts.cmpdec.status, 'gap');
   assert.ok(firm.misconceptions.m_longer.weight > guess.misconceptions.m_longer.weight);
+});
+test('one confident miss is only a lead; the same idea on two questions is a held belief', () => {
+  const one = BT.diagnose(math, { q2: { choice: 0, conf: 2 } });
+  assert.ok(one.misconceptions.m_longer.lead && !one.misconceptions.m_longer.firm);
+  const two = BT.diagnose(math, { q2: { choice: 0, conf: 2 }, q6: { choice: 0, conf: 2 } });
+  assert.ok(!two.misconceptions.m_longer.lead && two.misconceptions.m_longer.firm);
+  const mixed = BT.diagnose(math, { q2: { choice: 0, conf: 2 }, q6: { choice: 0, conf: 1 } });
+  assert.ok(!mixed.misconceptions.m_longer.firm, 'a "pretty sure" miss keeps it wobbly');
+});
+test('evidence depth: every concept and every misconception is probed by at least two questions', () => {
+  PACKS.forEach((p) => {
+    p.concepts.forEach((c) => assert.ok(p.questions.filter((q) => q.concept === c.id).length >= 2, `${p.id}/${c.id}`));
+    Object.keys(p.misconceptions).forEach((m) => assert.ok(p.questions.filter((q) => q.options.some((o) => o.m === m)).length >= 2, `${p.id}/${m}`));
+  });
+});
+test('every misconception cites at least one https source (Cyber pack: NIST, CISA, OWASP, FBI, EFF, Mozilla)', () => {
+  Object.entries(cyber.misconceptions).forEach(([id, m]) => { assert.ok(m.sources && m.sources.length >= 1, id); m.sources.forEach((x) => assert.ok(/^https:\/\//.test(x.url))); });
 });
 test('upstream trouble is the root; downstream trouble is a symptom', () => {
   const r = BT.diagnose(math, { q1: { choice: 0, conf: 2 }, q2: { choice: 0, conf: 2 } });
