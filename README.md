@@ -32,7 +32,7 @@ python tests/browser.py http://localhost:8765/   # end-to-end browser checks (Pl
 - Misconceptions roll up into **families** (a shared underlying habit). The family with the most evidence is the **root cause**, and the report says how many wrong answers it explains.
 - A concept is **solid**, **shaky** (right but guessed), a **wrong idea** (confident and wrong, tagged), a **gap** (wrong without a pattern or a guess), or **repaired** (re-tested correctly).
 - A troubled concept with a troubled prerequisite is a **symptom**; the repair queue starts with the earliest prerequisite problem.
-- A misconception is called a **held belief** only if it shows up on **2 or more questions and every one of those answers was rated certain**. Since 16 Dec it also needs the idea to account for at least 40% of the learner's wrong answers, which stops overconfident random guessers being labelled (see docs/HELD-BELIEF.md). Anything less is shown as a lead or a likely cause, never an unqualified verdict. (Measured effect in docs/EVALUATION.md: guessers falsely told they hold a belief fell from 29-33% to 2-3%, at the cost of a stricter label.)
+- A misconception is called a **held belief** only if it shows up on **2 or more questions and every one of those answers was rated certain**. Since 16 Dec it also needs the idea to account for at least 40% of the learner's wrong answers, or its family to account for at least 85% of them, which stops overconfident random guessers being labelled (see docs/HELD-BELIEF.md). Anything less is shown as a lead or a likely cause, never an unqualified verdict. (Measured effect in docs/EVALUATION.md: guessers falsely told they hold a belief fell from 29-33% to 2-3%, at the cost of a stricter label.)
 
 ## Evaluation (honest version)
 

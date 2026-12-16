@@ -10,6 +10,8 @@
   const CONF_WEIGHT = [0.4, 0.7, 1.0];
   // Minimum share of all wrong answers that must carry the same misconception tag before it is called a held belief.
   const CONCENTRATION_MIN = 0.4;
+  // Minimum share of all wrong answers carried by the misconception's family, as an alternative route to a held belief.
+  const FAMILY_CONCENTRATION_MIN = 0.85;
   const WIDGETS = ['placetable', 'numberline', 'cutter', 'fracadd', 'strips', 'urlbar', 'steps', 'hashdemo', 'guesscalc', 'domainread'];
 
   function validatePack(p) {
@@ -147,8 +149,8 @@
       // random spreads wrong answers over many tags, so even when two of them match and are rated "certain", this idea
       // explains only a small share. Without this, overconfident random guessers were labelled "held belief" 51% / 72%.
       m.share = res.wrongQ.length ? m.qids.length / res.wrongQ.length : 0;
-      m.scattered = !m.lead && certainAll && m.share < CONCENTRATION_MIN;
-      m.firm = !m.lead && certainAll && !m.scattered;
+      m.certainAll = certainAll;
+      m.firm = false; m.scattered = false;
       m.family = p.misconceptions[m.id].family;
       m.repaired = repaired.has(m.id);
     });
@@ -158,6 +160,16 @@
       f.weight += m.weight; m.qids.forEach((x) => f.qids.add(x)); f.mids.push(m.id);
     });
     Object.values(res.families).forEach((f) => { f.weight = Math.round(f.weight * 100) / 100; f.qids = [...f.qids]; });
+    // Held belief, part 3: concentration. Either this one idea accounts for >= 40% of the wrong answers, or its whole
+    // family (a shared underlying habit, e.g. whole-number thinking shown as several different specific ideas) accounts
+    // for >= 85% of them. Random guessing spreads wrong answers over many ideas and families.
+    Object.values(res.misconceptions).forEach((m) => {
+      const fam = res.families[m.family];
+      m.familyShare = res.wrongQ.length && fam ? fam.qids.length / res.wrongQ.length : 0;
+      const concentrated = m.share >= CONCENTRATION_MIN || m.familyShare >= FAMILY_CONCENTRATION_MIN;
+      m.scattered = !m.lead && m.certainAll && !concentrated;
+      m.firm = !m.lead && m.certainAll && concentrated;
+    });
     const famList = Object.values(res.families).sort((a, b) => b.weight - a.weight);
     res.rootFamily = famList[0] || null;
     res.explained = res.rootFamily && res.wrongQ.length ? res.rootFamily.qids.length : 0;
@@ -195,5 +207,5 @@
   /** Mean of correct answers weighted nothing: a plain score, the thing Backtrace argues is not enough. */
   function plainScore(res) { return res.total ? Math.round((100 * res.correct) / res.total) : 0; }
 
-  return { CONF_WEIGHT, CONCENTRATION_MIN, WIDGETS, validatePack, topoOrder, depths, ancestors, diagnose, plainScore };
+  return { CONF_WEIGHT, CONCENTRATION_MIN, FAMILY_CONCENTRATION_MIN, WIDGETS, validatePack, topoOrder, depths, ancestors, diagnose, plainScore };
 });

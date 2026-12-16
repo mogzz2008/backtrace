@@ -120,17 +120,28 @@ test('validator rejects malformed packs', () => {
   assert.ok(BT.validatePack(bad4).some((e) => /unknown widget/.test(e)));
 });
 test('a repeated certain tag is not a held belief when most wrong answers point elsewhere (scattered guessing)', () => {
-  // same idea twice, both certain, but 6 other wrong answers with other tags: share 2/8 < 0.4
+  // same idea twice, both certain, but 6 other wrong answers spread elsewhere
   const ans = { q2: { choice: 0, conf: 2 }, q6: { choice: 0, conf: 2 } };
-  for (const id of ['q3', 'q4', 'q7', 'q8', 'q9', 'q10']) {
+  for (const id of ['q1', 'q5', 'q11', 'q14', 'q7', 'q9']) {
     const q = math.questions.find((x) => x.id === id);
-    const i = q.options.findIndex((o) => !o.correct && o.m && o.m !== 'm_longer');
+    const i = q.options.findIndex((o) => !o.correct);   // other misses, from other ideas or untagged
     ans[id] = { choice: i, conf: 2 };
   }
   const d = BT.diagnose(math, ans);
   assert.ok(!d.misconceptions.m_longer.firm, 'scattered pattern must not be labelled held belief');
   assert.ok(d.misconceptions.m_longer.scattered);
   assert.ok(d.misconceptions.m_longer.share < BT.CONCENTRATION_MIN);
+  assert.ok(d.misconceptions.m_longer.familyShare < BT.FAMILY_CONCENTRATION_MIN);
+  // a learner who shows several different whole-number ideas, all certain, and whose misses are all in that family, still gets the label
+  const W = ['m_longer', 'm_bigden', 'm_digits', 'm_addparts', 'm_ops'];
+  const fam = {};
+  for (const q of math.questions) {
+    let i = -1;
+    for (const m of W) { const k = q.options.findIndex((o) => o.m === m); if (k >= 0) { i = k; break; } }
+    fam[q.id] = { choice: i >= 0 ? i : q.options.findIndex((o) => o.correct), conf: 2 };
+  }
+  const df = BT.diagnose(math, fam);
+  assert.ok(Object.values(df.misconceptions).some((m) => m.firm), 'family-wide certain pattern is a held belief');
   // the same two certain answers with no other misses stay a held belief
   const clean = BT.diagnose(math, { q2: { choice: 0, conf: 2 }, q6: { choice: 0, conf: 2 } });
   assert.ok(clean.misconceptions.m_longer.firm && !clean.misconceptions.m_longer.scattered);

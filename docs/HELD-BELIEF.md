@@ -13,13 +13,15 @@ A learner who holds one wrong idea gets most of their wrong answers from that id
 **New rule.** A misconception is a held belief only if:
 1. it appears on 2 or more questions,
 2. every one of those answers was rated certain, and
-3. **concentration:** it accounts for at least **40%** of all the learner's wrong answers.
+3. **concentration:** it accounts for at least **40%** of all the learner's wrong answers, **or** its whole family (a shared underlying habit, such as whole-number thinking shown as several different specific ideas) accounts for at least **85%** of them.
 
 Otherwise the repeated, certain pattern is shown as "scattered" and the card says it looks more like scattered guessing than one held idea. The top diagnosis and the repair order are unchanged; only the "held belief" label is affected.
 
 Response times and answer changes are not recorded by the app, so they could not be used.
 
-## Choosing 40%
+The family route was added because the first version (40% for the single idea only) stopped labelling a learner who shows several *different* whole-number ideas, all rated certain, with every miss inside that family. That learner is the app's own browser-test case, and the browser test caught the regression. With the family route, that learner is labelled again, and the guesser false positives stay near zero (below).
+
+## Choosing the thresholds
 
 Candidate signals were compared on the same simulator (`/workspace` scratch script, results below). "Recall" is the share of planted-idea learners who get the "held belief" label; "FP" is the share of learners with no planted idea who get it wrongly.
 
@@ -28,7 +30,8 @@ Candidate signals were compared on the same simulator (`/workspace` scratch scri
 | None (old rule) | 24% / 26% | 51% / 72% |
 | No correct answer on a question that offered the idea | 21% / 23% | 41% / 58% |
 | Idea picked on at least 75% of the questions that offered it | 23% / 23% | 39% / 51% |
-| **Concentration: at least 40% of wrong answers** | **23% / 26%** | **0.1% / 0.0%** |
+| Concentration: at least 40% of wrong answers (single idea only) | 23% / 26% | 0.1% / 0.0% |
+| **Concentration: idea at least 40%, OR family at least 85% (final rule)** | **23% / 26%** | **0.3% / 0.0%** |
 | No correct answer on a question that offered the idea, OR at least 50% of wrong answers | 24% / 26% | 41% / 58% |
 
 The 40% threshold was chosen because it removed the overconfident-guesser false positives while barely changing recall; 34% gave the same result. **This threshold was tuned on the simulator, so it is not validated.** Study A of the pilot is its first fair test.

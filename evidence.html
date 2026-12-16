@@ -65,7 +65,7 @@
   <p>A question-by-question <a href="https://github.com/mogzz2008/backtrace/blob/main/docs/WALKTHROUGH.md">structured walkthrough</a> checked all 34 questions and 71 wrong options. It was done by the same AI assistant that helped build the packs, so it is <b>not an independent expert review</b>: it found no wrong answer keys and flagged six judgement calls for an outside reviewer. A <a href="https://github.com/mogzz2008/backtrace/blob/main/docs/USABILITY-TEST-PLAN.md">public usability test plan</a> (7 tasks, success criteria, severity scale, a sheet to copy) is published so anyone can run it the same way. No sessions have been run yet.</p>
 
   <h2 class="sec">5. Fixing confident guessing, and comparison with simpler diagnostics</h2>
-  <p>The robustness check above found that simulated random guessers who also mark guesses "certain" were wrongly labelled "held belief" 51% (math) and 72% (cyber). Since 16 Dec a <b>held belief</b> also has to account for at least 40% of the learner's wrong answers, because a held idea explains most of a learner's misses while random guessing spreads them across many ideas. <b>Simulated learners only:</b></p>
+  <p>The robustness check above found that simulated random guessers who also mark guesses "certain" were wrongly labelled "held belief" 51% (math) and 72% (cyber). Since 16 Dec a <b>held belief</b> also has to account for at least 40% of the learner's wrong answers, or its whole family (for example whole-number thinking shown as several different ideas) for at least 85% of them, because a held idea explains most of a learner's misses while random guessing spreads them across many ideas. <b>Simulated learners only:</b></p>
   <div class="tblwrap"><table>
     <thead><tr><th>Simulated learner with no misconception</th><th>Before</th><th>After</th></tr></thead>
     <tbody>
@@ -74,7 +74,7 @@
       <tr><td>Competent, overconfident (math / cyber)</td><td>2% / 4%</td><td>2% / 4%</td></tr>
     </tbody>
   </table></div>
-  <p class="cost">The cost: learners who really hold the planted idea get the strict label slightly less often (baseline 24% to 23% math, 26% unchanged cyber; two unrelated ideas 25% to 22% and 25% to 21%). The top diagnosis is unchanged. The 40% threshold was chosen on the simulator, so it is not validated.</p>
+  <p class="cost">The cost: learners who really hold the planted idea get the strict label slightly less often (baseline 24% to 23% math, 26% unchanged cyber; two unrelated ideas 25% to 22% and 25% to 21%). The top diagnosis is unchanged. The 40% and 85% thresholds were chosen on the simulator, so it is not validated.</p>
   <p>Against simpler diagnostics on the same simulated learners, Backtrace's top diagnosis ties the confidence-weighted "most frequent tag" baseline (it is that ranking) and beats "first wrong answer" in every scenario. Plain "most frequent tag" is slightly better when learners are underconfident. Details: <a href="https://github.com/mogzz2008/backtrace/blob/main/docs/baseline-comparison.md">baseline comparison</a>, <a href="https://github.com/mogzz2008/backtrace/blob/main/docs/HELD-BELIEF.md">held-belief fix</a>, <a href="https://github.com/mogzz2008/backtrace/blob/main/docs/ANALYSIS-PLAN.md">preregistered analysis plan</a>.</p>
 
   <h2 class="sec">6. Pilot with real learners (planned, not done)</h2>

@@ -35,7 +35,7 @@ This plan fixes, in advance, how the pilot in [EVALUATION.md](EVALUATION.md) wil
 
 ## Held-belief rule: frozen definition
 
-A misconception is labelled **held belief** only if all three hold: it appears on 2 or more questions; every one of those answers was rated certain; and it accounts for at least 40% of the learner's wrong answers (the concentration rule added 16 Dec 2026, see [HELD-BELIEF.md](HELD-BELIEF.md)). The 40% threshold was chosen on simulated learners, so Study A is its first fair test. It will not be changed after seeing pilot data without a dated entry below.
+A misconception is labelled **held belief** only if all three hold: it appears on 2 or more questions; every one of those answers was rated certain; and it accounts for at least 40% of the learner's wrong answers, or its family accounts for at least 85% of them (the concentration rule added 16 Dec 2026, see [HELD-BELIEF.md](HELD-BELIEF.md)). The 40% threshold was chosen on simulated learners, so Study A is its first fair test. It will not be changed after seeing pilot data without a dated entry below.
 
 ## Multiplicity and reporting
 
