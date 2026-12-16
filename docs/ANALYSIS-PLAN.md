@@ -35,7 +35,7 @@ This plan fixes, in advance, how the pilot in [EVALUATION.md](EVALUATION.md) wil
 
 ## Study D: classroom pilot kit (no data leaves the room)
 
-Fixed in [PILOT-KIT.md](PILOT-KIT.md): outcomes D1 to D5, one case per classroom, no test below 5 classrooms, Wilson interval for D1 from 5 up. The class-view verdict rules ("holds it" = the learner's held-belief rule; "likely" = 2+ answers in the family, mostly not guesses, and at least half of the control questions right; otherwise "check in person") are frozen as of 16 Dec 2026.
+Fixed in [PILOT-KIT.md](PILOT-KIT.md): outcomes D1 to D5, one case per classroom, no test below 5 classrooms, Wilson interval for D1 from 5 up. The class-view verdict rules ("holds it" = the learner's held-belief rule; "likely" = 2+ answers in the family, mostly not guesses, at least half of the control questions right, and the family's share of the learner's misses at least its share of the pack's wrong options plus 0.20; otherwise "check in person") are frozen as of 16 Dec 2026.
 
 ## Held-belief rule: frozen definition
 

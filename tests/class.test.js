@@ -69,3 +69,19 @@ test('simulated sample class is deterministic and flagged simulated', () => {
   assert.strictEqual(a.reteach[0].id, 'wnb');
   assert.strictEqual(C.aggregate(cyber, C.simulateClass(cyber, 24, 2026)).reteach[0].id, 'badge');
 });
+
+test('a family only counts as "likely" when it takes clearly more misses than a random guesser would give it', () => {
+  const base = C.baseRates(math);
+  assert.ok(Math.abs(base.wnb - 16 / 35) < 1e-9 && Math.abs(base.lang - 6 / 35) < 1e-9);
+  // pretty sure on every answer; 2 whole-number misses but 4 untagged misses: 33% share < 46% + 20%
+  let w = 0, u = 0;
+  const pick = (q) => {
+    const t = q.options.findIndex((o) => o.m && math.misconceptions[o.m].family === 'wnb');
+    if (t >= 0 && w < 2) { w++; return t; }
+    const n = q.options.findIndex((o) => !o.correct && !o.m);
+    if (n >= 0 && u < 4) { u++; return n; }
+    return correctIdx(q);
+  };
+  const a = C.aggregate(math, [receipt(math, pick, 1)]);
+  assert.strictEqual(a.learners[0].kind, 'unsure');
+});

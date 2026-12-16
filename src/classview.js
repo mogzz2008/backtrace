@@ -7,7 +7,7 @@
   const KIND = {
     held: ['Holds it', 'firm', 'Picked answers this idea produces on 2+ questions, every time certain, and it explains a large share of their misses.'],
     likely: ['Likely', 'wob', 'The pattern is there on 2+ questions but they were not certain every time. Worth reteaching; confirm with one question.'],
-    unsure: ['Check in person', 'chk', 'Something is off, but it looks like guessing or misses spread across many ideas. A short conversation beats another worksheet.'],
+    unsure: ['Check in person', 'chk', 'Something is off, but it looks like guessing, or misses spread across many ideas no more than chance would. A short conversation beats another worksheet.'],
     lead: ['One sign', 'lead', 'Only one answer points at an idea. Not enough to act on.'],
     gaps: ['Gaps', 'lead', 'Wrong answers with no known pattern behind them.'],
     clear: ['Clear', 'fixed', 'No wrong answers.']
@@ -119,7 +119,7 @@
       h('details', { class: 'card' }, h('summary', {}, 'What the verdicts mean'), h('ul', {}, Object.values(KIND).map(([t, , d]) => h('li', {}, h('b', {}, t + ': '), d)))),
       h('div', { class: 'row' }, h('button', { class: 'btn ghost', type: 'button', id: 'copy-sum', onclick: async () => { try { await navigator.clipboard.writeText(summary); msg.textContent = 'Copied.'; } catch (e) { msg.textContent = 'Copy blocked. Select the text below instead.'; } } }, 'Copy summary'), msg),
       h('pre', { class: 'receipt', id: 'class-summary' }, summary),
-      h('p', { class: 'muted small' }, 'How far to trust this: the rules were checked on simulated learners only (see How we know). On simulated random guessers in the fractions pack, about a quarter still look "likely", because whole-number thinking offers a tempting wrong answer on almost every question. That is why "likely" asks for one confirming question and only "holds it" is a firm call.'));
+      h('p', { class: 'muted small' }, 'How far to trust this: the rules were checked on simulated learners only (see How we know). On simulated classes no random guesser landed in "holds it" and about 1 in 25 landed in "likely". That is why "likely" asks for one confirming question and only "holds it" is a firm call.'));
   }
 
   function render() {

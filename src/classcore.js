@@ -7,6 +7,7 @@
   'use strict';
   const CONF = { guessing: 0, 'pretty sure': 1, certain: 2 };
   const MAX_RECEIPTS = 200;
+  const CHANCE_MARGIN = 0.2; // chosen on simulated classes (0.15-0.3 tried), see docs/class-sim-results.md
 
   /** Accepts a JSON array, one object, or several objects pasted one after another. Returns { receipts, errors }. */
   function parseReceipts(text) {
@@ -63,9 +64,20 @@
     const ctrl = (d.pack || []).filter((q) => ans && ans[q.id] && !q.options.some((o) => o.m && d.famOf[o.m] === f.id));
     const ctrlRight = ctrl.filter((q) => q.options[ans[q.id].choice].correct).length;
     const offTarget = ctrl.length >= 2 && ctrlRight * 2 < ctrl.length;
-    if (ms.some((m) => m.scattered) || offTarget || (f.qids.length >= 2 && sure * 2 < f.qids.length)) return { kind: 'unsure', family: f.id, offTarget };
+    // Above chance: a random guesser's misses land in a family at about the share of wrong options that family owns,
+    // so a family only counts as "likely" when it takes clearly more of the learner's misses than that.
+    const base = d.famBase ? d.famBase[f.id] || 0 : 0;
+    const belowChance = f.qids.length / d.wrongQ.length < Math.min(0.95, base + CHANCE_MARGIN);
+    if (ms.some((m) => m.scattered) || offTarget || belowChance || (f.qids.length >= 2 && sure * 2 < f.qids.length)) return { kind: 'unsure', family: f.id, offTarget };
     if (f.qids.length >= 2) return { kind: 'likely', family: f.id };
     return { kind: 'lead', family: f.id };
+  }
+
+  /** Share of all wrong options that each family owns: what a random guesser's misses look like. */
+  function baseRates(pack) {
+    const c = {}; let t = 0;
+    pack.questions.forEach((q) => q.options.forEach((o) => { if (o.correct) return; t++; if (o.m) { const f = pack.misconceptions[o.m].family; c[f] = (c[f] || 0) + 1; } }));
+    Object.keys(c).forEach((f) => { c[f] /= t; }); return c;
   }
 
   /** receipts must all be for the same pack. labels: optional learner labels (default "Learner 1..n" or receipt.code). */
@@ -76,10 +88,11 @@
     Object.keys(pack.families).forEach((id) => { famStats[id] = { id, held: [], likely: [], unsure: [], lead: [], wrongAnswers: 0 }; });
     pack.concepts.forEach((c) => { conceptStats[c.id] = { id: c.id, misconception: 0, gap: 0, shaky: 0, solid: 0, repaired: 0, untested: 0 }; });
     pack.questions.forEach((q) => { qStats[q.id] = { id: q.id, prompt: q.prompt, wrong: 0, certainWrong: 0, tags: {} }; });
+    const famBase = baseRates(pack);
     receipts.forEach((r, i) => {
       const label = (typeof r.code === 'string' && r.code.trim() ? r.code.trim().slice(0, 24) : `Learner ${i + 1}`);
       const { ans, skipped: sk } = toAnswers(pack, r); skipped += sk;
-      const d = BT.diagnose(pack, ans); d.pack = pack.questions; d.famOf = Object.fromEntries(Object.entries(pack.misconceptions).map(([k, m]) => [k, m.family]));
+      const d = BT.diagnose(pack, ans); d.pack = pack.questions; d.famOf = Object.fromEntries(Object.entries(pack.misconceptions).map(([k, m]) => [k, m.family])); d.famBase = famBase;
       const v = verdict(d, ans);
       const ideas = v.family ? Object.values(d.misconceptions).filter((m) => m.family === v.family).map((m) => m.id) : [];
       learners.push({ label, ideas, score: d.total ? d.correct / d.total : 0, correct: d.correct, total: d.total, ...v, simulated: !!r.simulated });
@@ -142,5 +155,5 @@
     return out;
   }
 
-  return { parseReceipts, packFor, toAnswers, verdict, aggregate, simulateClass, CONF };
+  return { parseReceipts, packFor, toAnswers, verdict, aggregate, simulateClass, baseRates, CONF, CHANCE_MARGIN };
 });
