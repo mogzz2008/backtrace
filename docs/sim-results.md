@@ -12,13 +12,13 @@
 | Fractions & Decimals | two planted ideas, both recovered in top 2 (applied 90%) | 1192 | **97%** |
 | Cyber Basics | two planted ideas, both recovered in top 2 (applied 90%) | 2214 | **95%** |
 | Fractions & Decimals | planted idea correctly labelled "held belief" (applied 90%) | 1789 | **25%** |
-| Cyber Basics | planted idea correctly labelled "held belief" (applied 90%) | 2391 | **27%** |
+| Cyber Basics | planted idea correctly labelled "held belief" (applied 90%) | 2391 | **26%** |
 
 **False positives**: learners with no planted misconception who are wrongly told they hold one. Each column adds a rule.
 
 | Pack | Learner | n | Any tagged wrong answer (tag-only) | + confidence only | + two-question rule only | **Full rule: 2+ questions, all rated certain**|
 |---|---|---|---|---|---|---|
-| Fractions & Decimals | random guessers | 3000 | 100% | 49% | 92% | **2%** |
+| Fractions & Decimals | random guessers | 3000 | 100% | 49% | 92% | **0%** |
 | Fractions & Decimals | competent learners (90% right, rest are slips) | 3000 | 54% | 10% | 4% | **0%** |
-| Cyber Basics | random guessers | 3000 | 100% | 66% | 99% | **3%** |
+| Cyber Basics | random guessers | 3000 | 100% | 66% | 99% | **0%** |
 | Cyber Basics | competent learners (90% right, rest are slips) | 3000 | 73% | 16% | 6% | **0%** |

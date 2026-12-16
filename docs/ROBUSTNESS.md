@@ -53,6 +53,10 @@ Run it with `node tests/sim-robust.js --write`. It is deterministic (seeded). Ra
 - **The "held belief" label depends on learners rating their confidence honestly.** If a learner guesses at random *and* rates those guesses "certain", the rule can no longer separate a belief from a guess: false labels rise to 51% (math) and 72% (cyber). This is the clearest weakness found so far. The UI already tells learners that "certain" means they would bet on it, but nothing checks that. A follow-up question ("why did you pick that?") would be a stronger check and is on the roadmap.
 - **The strict label is conservative** for honest learners: it recovers only about a quarter of planted ideas in the baseline, by design.
 
+## Follow-up (16 Dec 2026)
+
+The confident-guesser weakness above was addressed with a concentration rule: a held belief must also account for at least 40% of the learner's wrong answers. Before/after numbers are in [HELD-BELIEF.md](HELD-BELIEF.md). The tables on this page were regenerated after the change, so the false-positive rows show the new rule.
+
 ## Limits
 
 - The stress parameters (30%, 25%, 10%, 40%, 85%, 55%) are my choices, not estimates from data. Different values would give different numbers.

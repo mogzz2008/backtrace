@@ -119,3 +119,19 @@ test('validator rejects malformed packs', () => {
   const bad4 = JSON.parse(JSON.stringify(math)); bad4.misconceptions.m_ops.widget = { type: 'script' };
   assert.ok(BT.validatePack(bad4).some((e) => /unknown widget/.test(e)));
 });
+test('a repeated certain tag is not a held belief when most wrong answers point elsewhere (scattered guessing)', () => {
+  // same idea twice, both certain, but 6 other wrong answers with other tags: share 2/8 < 0.4
+  const ans = { q2: { choice: 0, conf: 2 }, q6: { choice: 0, conf: 2 } };
+  for (const id of ['q3', 'q4', 'q7', 'q8', 'q9', 'q10']) {
+    const q = math.questions.find((x) => x.id === id);
+    const i = q.options.findIndex((o) => !o.correct && o.m && o.m !== 'm_longer');
+    ans[id] = { choice: i, conf: 2 };
+  }
+  const d = BT.diagnose(math, ans);
+  assert.ok(!d.misconceptions.m_longer.firm, 'scattered pattern must not be labelled held belief');
+  assert.ok(d.misconceptions.m_longer.scattered);
+  assert.ok(d.misconceptions.m_longer.share < BT.CONCENTRATION_MIN);
+  // the same two certain answers with no other misses stay a held belief
+  const clean = BT.diagnose(math, { q2: { choice: 0, conf: 2 }, q6: { choice: 0, conf: 2 } });
+  assert.ok(clean.misconceptions.m_longer.firm && !clean.misconceptions.m_longer.scattered);
+});

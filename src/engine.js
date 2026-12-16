@@ -8,6 +8,8 @@
   // How much a wrong answer counts as evidence, by the learner's stated confidence.
   // 0 = guessing, 1 = pretty sure, 2 = certain. A confident wrong answer is a held belief; a guess is a gap.
   const CONF_WEIGHT = [0.4, 0.7, 1.0];
+  // Minimum share of all wrong answers that must carry the same misconception tag before it is called a held belief.
+  const CONCENTRATION_MIN = 0.4;
   const WIDGETS = ['placetable', 'numberline', 'cutter', 'fracadd', 'strips', 'urlbar', 'steps', 'hashdemo', 'guesscalc', 'domainread'];
 
   function validatePack(p) {
@@ -140,7 +142,13 @@
       m.weight = Math.round(m.weight * 100) / 100;
       // One confident miss is a lead. A held belief needs the same idea on at least two different questions, all rated certain.
       m.lead = m.qids.length < 2;
-      m.firm = !m.lead && m.confs.reduce((s, x) => s + CONF_WEIGHT[x], 0) / m.confs.length >= 0.95;
+      const certainAll = m.confs.reduce((s, x) => s + CONF_WEIGHT[x], 0) / m.confs.length >= 0.95;
+      // Concentration: a held idea shows up as a large share of the learner's wrong answers. A learner who guesses at
+      // random spreads wrong answers over many tags, so even when two of them match and are rated "certain", this idea
+      // explains only a small share. Without this, overconfident random guessers were labelled "held belief" 51% / 72%.
+      m.share = res.wrongQ.length ? m.qids.length / res.wrongQ.length : 0;
+      m.scattered = !m.lead && certainAll && m.share < CONCENTRATION_MIN;
+      m.firm = !m.lead && certainAll && !m.scattered;
       m.family = p.misconceptions[m.id].family;
       m.repaired = repaired.has(m.id);
     });
@@ -187,5 +195,5 @@
   /** Mean of correct answers weighted nothing: a plain score, the thing Backtrace argues is not enough. */
   function plainScore(res) { return res.total ? Math.round((100 * res.correct) / res.total) : 0; }
 
-  return { CONF_WEIGHT, WIDGETS, validatePack, topoOrder, depths, ancestors, diagnose, plainScore };
+  return { CONF_WEIGHT, CONCENTRATION_MIN, WIDGETS, validatePack, topoOrder, depths, ancestors, diagnose, plainScore };
 });

@@ -141,6 +141,12 @@ If the HRPP asks for more than an exempt determination, Study A starts later and
 - **Structured walkthrough** of all 34 questions and 71 wrong options: [WALKTHROUGH.md](WALKTHROUGH.md). Done by the AI assistant that helped build the packs, so it is **not** an independent expert review. No wrong keys found; six judgement calls flagged.
 - **Public usability test plan** with tasks, measures and a sheet: [USABILITY-TEST-PLAN.md](USABILITY-TEST-PLAN.md). No sessions run yet.
 
+## 6c. Held-belief label fix and baseline comparison (16 Dec 2026, simulated learners only)
+
+- The concentration rule and before/after numbers are in [HELD-BELIEF.md](HELD-BELIEF.md): overconfident random guessers wrongly labelled "held belief" fell from 51% / 72% to 0% / 0%, and normal guessers from 2% / 3% to 0% / 0%. Recall of the label for planted ideas changed by at most 4 points.
+- Comparison with simpler baselines: [baseline-comparison.md](baseline-comparison.md). Backtrace's top diagnosis is the confidence-weighted most-frequent tag, so it matches that baseline. It beats "first wrong answer" and "most frequent tag" in most scenarios, but plain "most frequent tag" is slightly better when learners are underconfident. The difference from the baselines is in the **held belief** label, which the baselines do not have.
+- Preregistered analysis plan for the pilot: [ANALYSIS-PLAN.md](ANALYSIS-PLAN.md).
+
 ## 7. What has not been done
 
 - No real learners. No expert review of the distractor tags or the Cyber pack wording (a self-audit against sources is in SOURCE-AUDIT.md).
