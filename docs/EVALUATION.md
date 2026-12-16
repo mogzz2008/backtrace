@@ -149,7 +149,7 @@ If the HRPP asks for more than an exempt determination, Study A starts later and
 
 ## 6d. Class view and classroom pilot kit (16 Dec 2026, simulated classes only)
 
-The class view (class.html) turns several receipts into one reteach decision. Its verdicts reuse the learner's held-belief rule ("holds it") and add a "check in person" verdict for patterns built mostly from guesses or with most control questions (ones the idea cannot explain) wrong. On 300 simulated classes of 24 per setting ([class-sim-results.md](class-sim-results.md), `node tests/sim-class.js`): the reteach-first idea is the biggest planted idea 90-97% of the time in typical and guess-heavy classes, but only 76% (fractions) and 89% (cyber) when the second idea is the more common one; no random guesser lands in "holds it"; 1-4% of random guessers land in "likely" (11-26% before an above-chance rule was added, tuned on the same simulator). Groups A+B are more precise than taking the same number of lowest scorers in every setting (85-94% vs 9-77%). The same circularity caveat as section 1 applies. A classroom pilot that collects nothing outside the room is specified in [PILOT-KIT.md](PILOT-KIT.md) (Study D in ANALYSIS-PLAN.md); it has not been run.
+The class view (class.html) turns several receipts into one reteach decision. Its verdicts reuse the learner's held-belief rule ("holds it") and add a "check in person" verdict for patterns built mostly from guesses or with most control questions (ones the idea cannot explain) wrong. On 300 simulated classes of 24 per setting ([class-sim-results.md](class-sim-results.md), `node tests/sim-class.js`): the reteach-first idea is the biggest planted idea 90-97% of the time in typical and guess-heavy classes, but only 81% (fractions) and 89% (cyber) when the second idea is the more common one; no random guesser lands in "holds it"; 1-4% of random guessers land in "likely" (11-26% before an above-chance rule was added, tuned on the same simulator). Groups A+B are more precise than taking the same number of lowest scorers in every setting (85-94% vs 9-77%). The same circularity caveat as section 1 applies. A classroom pilot that collects nothing outside the room is specified in [PILOT-KIT.md](PILOT-KIT.md) (Study D in ANALYSIS-PLAN.md); it has not been run.
 
 ## 7. What has not been done
 
@@ -161,6 +161,6 @@ The class view (class.html) turns several receipts into one reteach decision. It
 
 1. Adaptive follow-up: ask a second question only where the first is ambiguous.
 2. Spaced re-check: bring a repaired idea back after a day and a week.
-3. Class view: done as a first version (section 6d). Next: improve the 76% case (a narrow idea that is more common than a broad one).
+3. Class view: done as a first version (section 6d). Next: improve the 81% case (a narrow idea that is more common than a broad one).
 4. Pack authoring help, with a human review step before a pack can be used. Generated distractor tags are a hallucination risk and would never be shown to learners unreviewed.
 5. Screen-reader audit with real users, and translations.

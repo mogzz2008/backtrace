@@ -280,3 +280,5 @@ button,input,select,textarea{font-family:inherit}
 .cv table.lt{border-collapse:collapse;width:100%;font-size:14px}.cv .lt th,.cv .lt td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line)}
 .cv details summary{cursor:pointer;font-weight:700}
 .cv .plan>li{padding-left:58px}
+.amp{color:var(--mute);font-weight:400}
+.closenote{background:#ffc24a1a;border:1px solid #ffc24a66;color:#ffe2a3;padding:8px 12px;border-radius:10px;font-size:14px}

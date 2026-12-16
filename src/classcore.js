@@ -8,6 +8,8 @@
   const CONF = { guessing: 0, 'pretty sure': 1, certain: 2 };
   const MAX_RECEIPTS = 200;
   const CHANCE_MARGIN = 0.2; // chosen on simulated classes (0.15-0.3 tried), see docs/class-sim-results.md
+  const NARROW_MAX_QUESTIONS = 2;
+  const CLOSE_MARGIN = 2; // top two ideas within 2 learners: show both, do not pretend the order is certain // "narrow" = the pack probes this idea on at most 2 questions // chosen on simulated classes (0.15-0.3 tried), see docs/class-sim-results.md
 
   /** Accepts a JSON array, one object, or several objects pasted one after another. Returns { receipts, errors }. */
   function parseReceipts(text) {
@@ -85,7 +87,7 @@
     const n = receipts.length;
     const learners = [], famStats = {}, conceptStats = {}, qStats = {};
     let certainTotal = 0, certainWrong = 0, wrongTotal = 0, scoreSum = 0, skipped = 0;
-    Object.keys(pack.families).forEach((id) => { famStats[id] = { id, held: [], likely: [], unsure: [], lead: [], wrongAnswers: 0 }; });
+    Object.keys(pack.families).forEach((id) => { famStats[id] = { id, held: [], likely: [], oneSign: [], unsure: [], lead: [], wrongAnswers: 0 }; });
     pack.concepts.forEach((c) => { conceptStats[c.id] = { id: c.id, misconception: 0, gap: 0, shaky: 0, solid: 0, repaired: 0, untested: 0 }; });
     pack.questions.forEach((q) => { qStats[q.id] = { id: q.id, prompt: q.prompt, wrong: 0, certainWrong: 0, tags: {} }; });
     const famBase = baseRates(pack);
@@ -98,6 +100,19 @@
       learners.push({ label, ideas, score: d.total ? d.correct / d.total : 0, correct: d.correct, total: d.total, ...v, simulated: !!r.simulated });
       if (d.total) scoreSum += d.correct / d.total;
       if (v.family && famStats[v.family]) famStats[v.family][v.kind].push(label);
+      // Narrow idea, one certain sign: an idea the pack probes on only 2 questions cannot reach "2 questions" if the learner
+      // slips once, so for the CLASS tally (not the learner's own label) a single certain sign counts as "likely" when the
+      // learner got at least 80% of the other questions right. Guessers rarely get that many right.
+      if (v.kind === 'lead' && v.family && famStats[v.family]) {
+        const nq = pack.questions.filter((q) => q.options.some((o) => o.m && pack.misconceptions[o.m].family === v.family)).length;
+        const qid = Object.values(d.misconceptions).find((m) => m.family === v.family).qids[0];
+        const ctrl = pack.questions.filter((q) => ans[q.id] && q.id !== qid);
+        const cr = ctrl.filter((q) => q.options[ans[q.id].choice].correct).length;
+        if (nq <= NARROW_MAX_QUESTIONS && ans[qid] && ans[qid].conf === 2 && ctrl.length && cr / ctrl.length >= 0.8) {
+          famStats[v.family].likely.push(label); famStats[v.family].oneSign.push(label);
+          Object.assign(learners[learners.length - 1], { kind: 'likely', oneSign: true });
+        }
+      }
       Object.values(d.families).forEach((f) => { if (famStats[f.id]) famStats[f.id].wrongAnswers += f.qids.length; });
       Object.values(d.concepts).forEach((c) => { if (conceptStats[c.id]) conceptStats[c.id][c.status]++; });
       for (const q of pack.questions) {
@@ -114,6 +129,7 @@
     const families = Object.values(famStats).map((f) => ({ ...f, count: f.held.length + f.likely.length, name: pack.families[f.id].name, firstConcept: famFirst(f.id) }))
       .sort((a, b) => b.count - a.count || b.held.length - a.held.length || a.firstConcept - b.firstConcept);
     const reteach = families.filter((f) => f.count > 0);
+    const closeCall = reteach.length >= 2 && reteach[0].count - reteach[1].count <= CLOSE_MARGIN ? [reteach[0].id, reteach[1].id] : null;
     const conceptsByName = order.map((id) => ({ ...conceptStats[id], name: pack.concepts.find((c) => c.id === id).name }));
     const splitters = Object.values(qStats).filter((q) => q.certainWrong > 0).sort((a, b) => b.certainWrong - a.certainWrong || b.wrong - a.wrong).slice(0, 3)
       .map((q) => ({ ...q, topTag: Object.entries(q.tags).sort((a, b) => b[1] - a[1])[0] || null }))
@@ -121,7 +137,7 @@
     const noPattern = learners.filter((l) => l.kind === 'gaps' || l.kind === 'lead' || l.kind === 'unsure').map((l) => l.label);
     const clear = learners.filter((l) => l.kind === 'clear').map((l) => l.label);
     return {
-      n, pack: pack.title, meanScore: n ? scoreSum / n : 0, learners, families, reteach, concepts: conceptsByName, splitters,
+      n, pack: pack.title, closeCall, meanScore: n ? scoreSum / n : 0, learners, families, reteach, concepts: conceptsByName, splitters,
       noPattern, clear, wrongTotal, overconfidence: certainTotal ? certainWrong / certainTotal : 0, certainTotal, skipped,
       simulated: receipts.some((r) => r.simulated)
     };
@@ -155,5 +171,5 @@
     return out;
   }
 
-  return { parseReceipts, packFor, toAnswers, verdict, aggregate, simulateClass, baseRates, CONF, CHANCE_MARGIN };
+  return { parseReceipts, packFor, toAnswers, verdict, aggregate, simulateClass, baseRates, CONF, CHANCE_MARGIN, NARROW_MAX_QUESTIONS, CLOSE_MARGIN };
 });

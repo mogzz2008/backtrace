@@ -27,7 +27,7 @@
   function readText() { const r = C.parseReceipts(st.text); st.errors = r.errors.slice(0, 5); run(r.receipts); }
   function sample() {
     const pack = PACKS.find((p) => p.id === st.packId);
-    const rs = C.simulateClass(pack, 24, 2026);
+    const rs = C.simulateClass(pack, 24, 11);
     st.text = JSON.stringify(rs.map(({ truth, ...r }) => r), null, 1); st.errors = []; run(rs);
   }
   async function readFiles(files) {
@@ -68,6 +68,8 @@
     const pack = PACKS.find((p) => p.id === st.packId);
     const below = a.learners.filter((l) => l.score < 0.5).length;
     const top = a.reteach[0];
+    const second = a.closeCall ? a.reteach[1] : null;
+    const cnt = (f) => f.held.length + f.likely.length;
     const ideaCounts = (fid) => {
       const c = {};
       a.learners.forEach((l) => { if (l.family === fid && (l.kind === 'held' || l.kind === 'likely')) (l.ideas || []).forEach((m) => { c[m] = (c[m] || 0) + 1; }); });
@@ -76,6 +78,7 @@
     const summary = [
       `Backtrace class view · ${a.pack} · ${a.n} learners${a.simulated ? ' · SIMULATED sample' : ''}`,
       `Gradebook view: average ${pct(a.meanScore)}, ${below} below 50%.`,
+      ...(second ? [`Close call: ${top.name} (${cnt(top)}) and ${second.name} (${cnt(second)}) are within 2 learners. Plan to cover both.`] : []),
       ...a.reteach.map((f, i) => `${i + 1}. Reteach ${f.name}: ${f.held.length} hold it, ${f.likely.length} likely. [${f.held.concat(f.likely).join(', ')}]`),
       `Check in person: ${a.noPattern.length ? a.noPattern.join(', ') : 'nobody'}.`,
       `Certain but wrong: ${pct(a.overconfidence)} of "certain" answers.`
@@ -88,8 +91,9 @@
         h('section', { class: 'card gb', 'aria-label': 'What a gradebook shows' }, h('p', { class: 'eyebrow dim' }, 'A gradebook shows'),
           h('p', { class: 'big' }, pct(a.meanScore)), h('p', {}, `class average · ${below} of ${a.n} below 50%`),
           h('p', { class: 'muted' }, 'Who is behind. Not why, and not what to teach on Monday.')),
-        h('section', { class: 'card rootcard', id: 'reteach-first', 'aria-label': 'What Backtrace shows' }, h('p', { class: 'eyebrow' }, 'Backtrace shows · reteach first'),
-          top ? [h('h3', { class: 'rt' }, top.name),
+        h('section', { class: 'card rootcard', id: 'reteach-first', 'aria-label': 'What Backtrace shows' }, h('p', { class: 'eyebrow' }, second ? 'Backtrace shows · close call, two ideas' : 'Backtrace shows · reteach first'),
+          top ? [h('h3', { class: 'rt' }, second ? [top.name, h('span', { class: 'amp' }, ' + '), second.name] : top.name),
+            second ? h('p', { class: 'closenote', id: 'close-call' }, `${cnt(top)} learners point at ${top.name}, ${cnt(second)} at ${second.name}. With a gap of 2 or fewer, the order is not reliable, so plan to cover both.`) : null,
             h('p', {}, h('b', {}, `${top.held.length} hold it`), `, ${top.likely.length} more likely. `, `${top.wrongAnswers} of the class's ${a.wrongTotal} wrong answers point at it.`),
             ideaCounts(top.id).length ? h('p', { class: 'muted' }, 'Most common forms: ' + ideaCounts(top.id).join(' · ')) : null]
             : h('p', {}, 'No shared wrong idea. Misses look individual, so small-group or one-to-one help fits better than a whole-class reteach.'))),
@@ -99,7 +103,7 @@
         h('h3', {}, f.name, ' ', h('span', { class: 'pill firm' }, `${f.held.length} hold`), ' ', h('span', { class: 'pill wob' }, `${f.likely.length} likely`)),
         h('p', { class: 'muted' }, pack.families[f.id].desc),
         f.held.length ? [h('p', { class: 'lbl' }, 'Group A · holds it (start here, use the repair card, then the re-test)'), chips(f.held)] : null,
-        f.likely.length ? [h('p', { class: 'lbl' }, 'Group B · likely (ask one quick question to confirm first)'), chips(f.likely)] : null)))
+        f.likely.length ? [h('p', { class: 'lbl' }, 'Group B · likely (ask one quick question to confirm first)'), chips(f.likely), f.oneSign.length ? h('p', { class: 'muted small' }, `${f.oneSign.length} of these showed it once, certain, on an idea this pack asks about only twice, and got almost everything else right: ${f.oneSign.join(', ')}.`) : null] : null)))
         : h('p', {}, 'Nobody holds a shared idea.'),
       h('h2', { class: 'sec' }, 'Check in person'),
       h('p', { class: 'muted' }, KIND.unsure[2] + ' Backtrace deliberately does not put a label on these learners.'),

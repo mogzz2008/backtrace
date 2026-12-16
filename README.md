@@ -20,7 +20,7 @@ No build, no dependencies, no network calls.
 
 ```bash
 python3 -m http.server 8765      # then open http://localhost:8765/
-npm test                          # 27 unit tests: engine + class view (node:test)
+npm test                          # 30 unit tests: engine + class view (node:test)
 node tests/sim-class.js           # simulated class-view evaluation
 node tests/sim.js                 # simulated-learner evaluation
 python tests/browser.py http://localhost:8765/   # end-to-end browser checks (Playwright + Chrome)
@@ -38,7 +38,7 @@ python tests/browser.py http://localhost:8765/   # end-to-end browser checks (Pl
 
 ## Evaluation (honest version)
 
-See [docs/EVALUATION.md](docs/EVALUATION.md) (also summarised on the live site's *How we know* page). On **simulated** learners with a planted misconception the engine names it 90-99% of the time (a first-wrong-answer baseline gets 63-84%). Random guessers falsely labelled "held belief": 2-3% (29-33% before the two-question rule). Class view on simulated classes: the reteach-first idea is the biggest planted one 76-97% of the time, its "holds it" group contains no random guessers and "likely" 1-4% of them, and its groups beat picking the lowest scorers (docs/class-sim-results.md). The price: the strict "held belief" label is only recovered for 25-27% of planted learners; the top diagnosis is unaffected. All of this is an upper bound, because the simulated learners follow the model the engine assumes and the rule was tuned on the same simulator. **It has not been tested on real students yet**; the pilot protocol (sample sizes, metrics, threats to validity, timeline) is in the same file.
+See [docs/EVALUATION.md](docs/EVALUATION.md) (also summarised on the live site's *How we know* page). On **simulated** learners with a planted misconception the engine names it 90-99% of the time (a first-wrong-answer baseline gets 63-84%). Random guessers falsely labelled "held belief": 2-3% (29-33% before the two-question rule). Class view on simulated classes: the reteach-first idea is the biggest planted one 81-97% of the time, its "holds it" group contains no random guessers and "likely" 1-4% of them, and its groups beat picking the lowest scorers (docs/class-sim-results.md). The price: the strict "held belief" label is only recovered for 25-27% of planted learners; the top diagnosis is unaffected. All of this is an upper bound, because the simulated learners follow the model the engine assumes and the rule was tuned on the same simulator. **It has not been tested on real students yet**; the pilot protocol (sample sizes, metrics, threats to validity, timeline) is in the same file.
 
 ## Safe by design (cyber security angle)
 

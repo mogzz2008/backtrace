@@ -85,3 +85,29 @@ test('a family only counts as "likely" when it takes clearly more misses than a 
   const a = C.aggregate(math, [receipt(math, pick, 1)]);
   assert.strictEqual(a.learners[0].kind, 'unsure');
 });
+
+test('close call: when the top two ideas are within 2 learners, both are reported', () => {
+  const rs = C.simulateClass(math, 24, 2026);
+  const a = C.aggregate(math, rs);
+  if (a.reteach.length >= 2) {
+    const gap = (a.reteach[0].held.length + a.reteach[0].likely.length) - (a.reteach[1].held.length + a.reteach[1].likely.length);
+    assert.deepStrictEqual(a.closeCall, gap <= 2 ? [a.reteach[0].id, a.reteach[1].id] : null);
+  }
+  const tie = [];
+  for (let i = 0; i < 3; i++) tie.push(receipt(math, famIdx(math, 'wnb'), 2, { code: 'W' + i }));
+  for (let i = 0; i < 3; i++) tie.push(receipt(math, famIdx(math, 'lang'), 2, { code: 'L' + i }));
+  assert.strictEqual(C.aggregate(math, tie).closeCall.length, 2);
+});
+
+test('narrow idea: one certain sign with the rest right counts as "likely" for the class tally only', () => {
+  // q1 wrong (certain), everything else right
+  const pick = (q) => (q.id === 'q1' ? q.options.findIndex((o) => o.m) : correctIdx(q));
+  const r = receipt(math, pick, 2, { code: 'N' });
+  const a = C.aggregate(math, [r]);
+  assert.strictEqual(a.learners[0].kind, 'likely');
+  assert.strictEqual(a.learners[0].oneSign, true);
+  assert.deepStrictEqual(a.reteach[0].oneSign, ['N']);
+  // the same single miss rated "pretty sure" stays a lead
+  const b = C.aggregate(math, [receipt(math, pick, 1, { code: 'P' })]);
+  assert.notStrictEqual(b.learners[0].kind, 'likely');
+});

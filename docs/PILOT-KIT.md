@@ -42,7 +42,7 @@ Each classroom is one case, reported as it comes, including classrooms where D1 
 
 - The teacher both predicts and judges agreement, so D1 can be biased toward the tool. The tally of voiced reasons is there to keep it concrete.
 - Classes that choose to try a new tool are not typical classes.
-- On simulated classes, the reteach-first idea is the biggest planted idea 76% to 97% of the time depending on the mix (see [class-sim-results.md](class-sim-results.md)); the weakest case is when a narrow idea (place-value names) is more common than the broad one.
+- On simulated classes, the reteach-first idea is the biggest planted idea 81% to 97% of the time depending on the mix (see [class-sim-results.md](class-sim-results.md)); the weakest case is when a narrow idea (place-value names) is more common than the broad one.
 
 ## Report template
 
