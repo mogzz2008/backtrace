@@ -61,7 +61,8 @@ src/packs.js      the two built-in packs
 src/widgets.js    interactive demos
 src/app.js        UI
 tests/            engine.test.js, sim.js, browser.py, shots.py
-docs/             EVALUATION.md, SOURCE-AUDIT.md, sim-results.md
+docs/             EVALUATION.md, SOURCE-AUDIT.md, sim-results.md,
+                  ROBUSTNESS.md, sim-robust-results.md, WALKTHROUGH.md, USABILITY-TEST-PLAN.md
 evidence.html     "How we know" page (summary of docs/EVALUATION.md)
 ```
 

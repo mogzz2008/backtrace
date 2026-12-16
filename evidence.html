@@ -44,7 +44,27 @@
   </table></div>
   <p class="cost"><b>The cost:</b> the strict label is also harder to earn. Only <b>25% (math) and 27% (cyber)</b> of simulated learners who really hold the idea get the "held belief" label. The top diagnosis is unchanged, so the app still names the idea and starts the repair; it just says <em>likely</em> or <em>a lead</em> instead of claiming certainty. The rule was tuned on this same simulator, which is tuning on the test set, so the pilot is its first fair test.</p>
 
-  <h2 class="sec">3. Pilot with real learners (planned, not done)</h2>
+  <h2 class="sec">3. Robustness check: simulated learners that break the engine's assumptions</h2>
+  <p><b>Simulated learners only.</b> The numbers in section 1 come from learners generated with the same model the engine assumes, so they are a circular upper bound. This second simulation deliberately breaks that model: learners who are over- or under-confident, whose idea sometimes lands on an untagged or differently tagged option, who answer carelessly, or who hold two unrelated ideas. Run it with <code>node tests/sim-robust.js</code>.</p>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Simulated scenario</th><th>Fractions &amp; Decimals: top diagnosis correct</th><th>Cyber Basics: top diagnosis correct</th></tr></thead>
+    <tbody>
+      <tr><td>Baseline (engine's own model)</td><td><b>97%</b></td><td><b>95%</b></td></tr>
+      <tr><td>Overconfident</td><td>98%</td><td>97%</td></tr>
+      <tr><td>Underconfident</td><td>93%</td><td>89%</td></tr>
+      <tr><td>Idea leaks to untagged options (30%)</td><td>89%</td><td>91%</td></tr>
+      <tr><td>Pulled to another idea's option (25%)</td><td>97%</td><td>92%</td></tr>
+      <tr><td>Careless answers (10%)</td><td>93%</td><td>89%</td></tr>
+      <tr><td>Two unrelated ideas (40% of learners)</td><td>82% (top 2: 99%)</td><td>77% (top 2: 97%)</td></tr>
+      <tr><td>Combined stresses</td><td>73%</td><td>73%</td></tr>
+    </tbody>
+  </table></div>
+  <p class="cost"><b>Weakness found:</b> the strict "held belief" label trusts the learner's confidence rating. When simulated random guessers also rate their guesses "certain", <b>51% (math) and 72% (cyber)</b> are wrongly labelled, against 2-3% with normal confidence. A follow-up "why did you pick that?" question is the planned fix.</p>
+
+  <h2 class="sec">4. Walkthrough of every question, and a public test plan</h2>
+  <p>A question-by-question <a href="https://github.com/mogzz2008/backtrace/blob/main/docs/WALKTHROUGH.md">structured walkthrough</a> checked all 34 questions and 71 wrong options. It was done by the same AI assistant that helped build the packs, so it is <b>not an independent expert review</b>: it found no wrong answer keys and flagged six judgement calls for an outside reviewer. A <a href="https://github.com/mogzz2008/backtrace/blob/main/docs/USABILITY-TEST-PLAN.md">public usability test plan</a> (7 tasks, success criteria, severity scale, a sheet to copy) is published so anyone can run it the same way. No sessions have been run yet.</p>
+
+  <h2 class="sec">5. Pilot with real learners (planned, not done)</h2>
   <div class="tblwrap"><table>
     <thead><tr><th>Study</th><th>Question</th><th>Design</th><th>Sample size and why</th></tr></thead>
     <tbody>

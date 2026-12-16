@@ -135,6 +135,12 @@ Learners from Study A with **two** diagnosed misconceptions (ideally from differ
 
 If the HRPP asks for more than an exempt determination, Study A starts later and the rest shifts by the same amount.
 
+## 6b. Evidence added on 16 Dec 2026 (still no real learners)
+
+- **Robustness simulation** with learners that break the engine's assumptions: [ROBUSTNESS.md](ROBUSTNESS.md). Top-1 stays 89-98% under single stresses, drops to 82% / 77% with two unrelated ideas (top 2: 99% / 97%) and to 73% with combined stresses. Weakness: if random guessers rate their guesses "certain", false "held belief" labels rise to 51% / 72%.
+- **Structured walkthrough** of all 34 questions and 71 wrong options: [WALKTHROUGH.md](WALKTHROUGH.md). Done by the AI assistant that helped build the packs, so it is **not** an independent expert review. No wrong keys found; six judgement calls flagged.
+- **Public usability test plan** with tasks, measures and a sheet: [USABILITY-TEST-PLAN.md](USABILITY-TEST-PLAN.md). No sessions run yet.
+
 ## 7. What has not been done
 
 - No real learners. No expert review of the distractor tags or the Cyber pack wording (a self-audit against sources is in SOURCE-AUDIT.md).
