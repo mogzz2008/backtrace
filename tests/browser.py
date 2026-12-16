@@ -142,7 +142,7 @@ async def scenario(browser, vw, label):
     check('question 2 of 16' in (await pg.inner_text('.eyebrow')).lower(), f'{label}: keyboard answers a question')
     # evidence page
     await pg.goto(BASE + 'evidence.html'); await pg.wait_for_selector('table')
-    check(await pg.locator('h1').count() == 1 and await pg.locator('table').count() == 3, f'{label}: evidence page renders its tables')
+    check(await pg.locator('h1').count() == 1 and await pg.locator('table').count() == 4, f'{label}: evidence page renders its tables')
     sw = await pg.evaluate('document.documentElement.scrollWidth'); check(sw <= vw + 1, f'{label}: no horizontal overflow on evidence page ({sw})')
     bad = await pg.evaluate('[...document.querySelectorAll("main i")].filter(e=>e.getBoundingClientRect().height>12).length'); check(bad == 0, f'{label}: no <i> inside evidence copy picks up bar-chart styling')
     check('has not been done' in (await pg.inner_text('main')).lower() or 'planned, not done' in (await pg.inner_text('main')).lower(), f'{label}: evidence page says the pilot is not done')
