@@ -1,6 +1,6 @@
 """End-to-end browser checks. Usage: python tests/browser.py <base-url>
 Needs: pip install playwright, and a Chrome/Chromium (set CHROME=/path if not /usr/bin/google-chrome)."""
-import asyncio, os, sys
+import asyncio, json, os, sys
 from playwright.async_api import async_playwright
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8765/'
 CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
@@ -101,6 +101,10 @@ async def scenario(browser, vw, label):
     # receipt
     await pg.click('text=Learning receipt'); await pg.wait_for_selector('#receipt-text')
     rt = await pg.inner_text('#receipt-text'); check('repaired and re-tested' in rt and '@' not in rt, f'{label}: receipt ok, no email')
+    async with pg.expect_download() as dl: await pg.click('text=Download JSON')
+    rjson = open(await (await dl.value).path()).read()
+    check('"packId": "numbers"' in rjson, f'{label}: receipt JSON carries the pack id')
+    check(await pg.locator('#to-class').count() == 1, f'{label}: receipt links to the class view')
     # persistence
     await pg.reload(); await pg.wait_for_function('window.BT && window.BT.ready')
     check(await pg.locator('text=See my last result').count() == 1, f'{label}: result persisted after reload')
@@ -142,10 +146,29 @@ async def scenario(browser, vw, label):
     check('question 2 of 16' in (await pg.inner_text('.eyebrow')).lower(), f'{label}: keyboard answers a question')
     # evidence page
     await pg.goto(BASE + 'evidence.html'); await pg.wait_for_selector('table')
-    check(await pg.locator('h1').count() == 1 and await pg.locator('table').count() == 5, f'{label}: evidence page renders its tables')
+    check(await pg.locator('h1').count() == 1 and await pg.locator('table').count() == 6, f'{label}: evidence page renders its tables')
     sw = await pg.evaluate('document.documentElement.scrollWidth'); check(sw <= vw + 1, f'{label}: no horizontal overflow on evidence page ({sw})')
     bad = await pg.evaluate('[...document.querySelectorAll("main i")].filter(e=>e.getBoundingClientRect().height>12).length'); check(bad == 0, f'{label}: no <i> inside evidence copy picks up bar-chart styling')
     check('has not been done' in (await pg.inner_text('main')).lower() or 'planned, not done' in (await pg.inner_text('main')).lower(), f'{label}: evidence page says the pilot is not done')
+    # class view: simulated sample, both packs, then a real downloaded receipt pasted with a hostile code label
+    await pg.goto(BASE + 'class.html'); await pg.wait_for_function('window.BT && window.BT.classReady')
+    check(await pg.locator('h1').count() == 1, f'{label}: class view has one h1')
+    await pg.click('#sample'); await pg.wait_for_selector('#reteach-first')
+    check(await pg.locator('#simflag').count() == 1 and 'SIMULATED' in await pg.inner_text('#simflag'), f'{label}: sample class is labelled simulated')
+    check('Whole-number thinking' in await pg.inner_text('#reteach-first'), f'{label}: class view reteach-first on sample fractions class')
+    check(await pg.locator('.plan > li').count() >= 1 and await pg.locator('.crow').count() == 8, f'{label}: reteach plan and concept map render')
+    check('Gradebook view' in await pg.inner_text('#class-summary'), f'{label}: class summary text present')
+    sw = await pg.evaluate('document.documentElement.scrollWidth'); check(sw <= vw + 1, f'{label}: no horizontal overflow on class view ({sw})')
+    await pg.screenshot(path=f'/tmp/ct-{label}-class.png', full_page=True)
+    await pg.click('[data-pack="cyber"]'); await pg.click('#sample'); await pg.wait_for_selector('#reteach-first')
+    check('Badge thinking' in await pg.inner_text('#reteach-first'), f'{label}: class view reteach-first on sample cyber class')
+    await pg.click('[data-pack="numbers"]')
+    rj = json.loads(rjson); rj2 = dict(rj); rj2['code'] = '<img src=x onerror=window.__xss=2>'
+    await pg.fill('#paste', json.dumps(rj) + '\n' + json.dumps(rj2) + '\n{"app":"Nope"}'); await pg.click('#read'); await pg.wait_for_selector('#reteach-first')
+    check(await pg.locator('#simflag').count() == 0, f'{label}: real receipts are not labelled simulated')
+    check(await pg.locator('#errors li').count() == 1, f'{label}: non-receipt reported, receipts still read')
+    check(await pg.evaluate('window.__xss') is None and '<img' in await pg.inner_text('main'), f'{label}: receipt code label cannot inject markup')
+    check(await pg.evaluate('window.BT.classState.n') == 2, f'{label}: two pasted receipts counted')
     await pg.goto(BASE); await pg.wait_for_function('window.BT && window.BT.ready')
     # custom pack + XSS
     await pg.click('#brand'); await pg.click('.custom summary')
@@ -153,7 +176,6 @@ async def scenario(browser, vw, label):
     await pg.evaluate("document.getElementById('custom-json').value=''")
     await pg.click('text=Insert template')
     tpl = await pg.input_value('#custom-json')
-    import json
     d = json.loads(tpl); d['title'] = '<img src=x onerror=window.__xss=1>'; d['questions'][0]['prompt'] = '<script>window.__xss=1</script>Q?'
     await pg.fill('#custom-json', json.dumps(d)); await pg.click('#custom-go'); await pg.wait_for_selector('.qcard')
     check(await pg.evaluate('window.__xss') is None, f'{label}: pasted pack cannot inject script')

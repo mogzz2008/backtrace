@@ -5,7 +5,7 @@
   "license": "MIT",
   "private": true,
   "scripts": {
-    "test": "node --test tests/engine.test.js",
+    "test": "node --test tests/engine.test.js tests/class.test.js",
     "sim": "node tests/sim.js --write",
     "serve": "python3 -m http.server 8765"
   }

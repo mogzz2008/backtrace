@@ -87,7 +87,22 @@
     </tbody>
   </table></div>
   <p>Decision rules are fixed before data, negative results will be published, and the plan lists eleven threats to validity with a mitigation for each. The plan starts with a request to the BMCC / CUNY research-ethics office; that request has not been made yet. Dates run from December 2026 to April 2027.</p>
-  <p><a class="btn" href="https://github.com/mogzz2008/backtrace/blob/main/docs/EVALUATION.md">Full protocol, timeline and threats</a> <a class="btn ghost" href="https://github.com/mogzz2008/backtrace/blob/main/docs/SOURCE-AUDIT.md">Cyber pack source audit</a> <a class="btn ghost" href="index.html">Back to the app</a></p>
+  <h2 class="sec">7. Class view for teachers: does it pick the right reteach and the right learners?</h2>
+  <p>The <a href="class.html">class view</a> reads learners' receipts and names one idea to reteach first, the learners who hold it (group A), those who likely do (group B), and those to check in person. <b>Simulated classes only</b> (300 classes of 24 per row). "Gradebook" is the best a score-only view can do: take the same number of lowest scorers.</p>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Pack</th><th>Class make-up</th><th>Reteach-first is the biggest planted idea</th><th>Group A precision</th><th>Groups A+B precision / recall</th><th>Gradebook lowest-N precision</th><th>Random guessers put in group B</th></tr></thead>
+    <tbody>
+      <tr><td>Fractions &amp; Decimals</td><td>Typical</td><td>96%</td><td>100%</td><td>82% / 94%</td><td>75%</td><td>24%</td></tr>
+      <tr><td>Fractions &amp; Decimals</td><td>Guess-heavy</td><td>91%</td><td>100%</td><td>66% / 93%</td><td>53%</td><td>24%</td></tr>
+      <tr><td>Fractions &amp; Decimals</td><td>Second idea is the bigger one</td><td>62%</td><td>100%</td><td>81% / 79%</td><td>33%</td><td>26%</td></tr>
+      <tr><td>Cyber Basics</td><td>Typical</td><td>97%</td><td>100%</td><td>90% / 84%</td><td>51%</td><td>12%</td></tr>
+      <tr><td>Cyber Basics</td><td>Guess-heavy</td><td>92%</td><td>100%</td><td>78% / 84%</td><td>11%</td><td>11%</td></tr>
+      <tr><td>Cyber Basics</td><td>Second idea is the bigger one</td><td>87%</td><td>100%</td><td>90% / 85%</td><td>22%</td><td>12%</td></tr>
+    </tbody>
+  </table></div>
+  <p class="cost">No random guesser was put in group A in any setting; group A's 100% precision is partly by construction, since the simulated learners follow the engine's own model. The weak spot: when the narrow place-value idea is more common than the broad whole-number idea, the fractions class view picks it first only 62% of the time, because whole-number thinking offers a tempting wrong answer on almost every question. A classroom pilot kit that collects nothing outside the room is published: <a href="https://github.com/mogzz2008/backtrace/blob/main/docs/PILOT-KIT.md">PILOT-KIT.md</a> (not run yet).</p>
+
+  <p><a class="btn" href="https://github.com/mogzz2008/backtrace/blob/main/docs/EVALUATION.md">Full protocol, timeline and threats</a> <a class="btn ghost" href="https://github.com/mogzz2008/backtrace/blob/main/docs/SOURCE-AUDIT.md">Cyber pack source audit</a> <a class="btn ghost" href="class.html">Class view</a> <a class="btn ghost" href="index.html">Back to the app</a></p>
 </main>
 <footer class="foot">Everything runs in your browser. No account, no tracking. · <a href="https://github.com/mogzz2008/backtrace">Source (MIT)</a></footer>
 </body>

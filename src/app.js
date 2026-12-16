@@ -284,7 +284,7 @@
   function receiptData() {
     const p = st.pack, r = diagnose(p, st.answers, st.repaired);
     return {
-      app: 'Backtrace', pack: p.title, date: new Date().toISOString().slice(0, 10),
+      app: 'Backtrace', pack: p.title, packId: p.id, date: new Date().toISOString().slice(0, 10),
       score: `${r.correct}/${r.total}`,
       rootCause: r.rootFamily ? { name: p.families[r.rootFamily.id].name, explains: `${r.explained} of ${r.wrongQ.length} wrong answers` } : null,
       misconceptions: Object.values(r.misconceptions).map((m) => ({ name: p.misconceptions[m.id].name, evidence: m.qids.length + ' question(s)', held: m.firm ? 'held belief' : m.lead ? 'one sign' : m.scattered ? 'scattered (certain, but most wrong answers point elsewhere)' : 'wobbly', status: st.repaired.includes(m.id) ? 'repaired and re-tested' : st.pending.includes(m.id) ? 'needs another look' : 'open' })),
@@ -297,7 +297,7 @@
     const text = [`Backtrace learning receipt · ${d.pack} · ${d.date}`, `Score: ${d.score}`, d.rootCause ? `Root cause: ${d.rootCause.name} (explains ${d.rootCause.explains})` : 'Root cause: none found', ...d.misconceptions.map((m) => `- ${m.name}: ${m.held}, ${m.status}`), `Correct answers that were guesses: ${d.shakyAnswers}`].join('\n');
     const msg = el('span', { class: 'muted', 'aria-live': 'polite' });
     return el('div', { class: 'wrap narrow' }, el('p', { class: 'eyebrow' }, 'Share with a teacher or tutor'), el('h1', { class: 'rtitle' }, 'Learning receipt'),
-      el('pre', { class: 'receipt', id: 'receipt-text' }, text), el('p', { class: 'muted' }, d.note),
+      el('pre', { class: 'receipt', id: 'receipt-text' }, text), el('p', { class: 'muted' }, d.note, ' Teachers: drop several of these files into the ', el('a', { href: 'class.html', id: 'to-class' }, 'class view'), ' to see what to reteach first.'),
       el('div', { class: 'row' },
         el('button', { class: 'btn', type: 'button', id: 'copy', onclick: async () => { try { await navigator.clipboard.writeText(text); msg.textContent = 'Copied.'; } catch (e) { msg.textContent = 'Copy blocked by the browser. Select the text instead.'; } } }, 'Copy'),
         el('button', { class: 'btn ghost', type: 'button', onclick: () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' })); a.download = 'backtrace-receipt.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); } }, 'Download JSON'),

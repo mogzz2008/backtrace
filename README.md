@@ -10,6 +10,7 @@ A quiz tells a learner "6 out of 10". It cannot say *why*. (In 2024, 27% of U.S.
 2. **See the root cause.** Misses are grouped by the idea behind them (for example *whole-number thinking*, which explains why 0.45 > 0.5, 1/8 > 1/5 and 1/2 + 1/3 = 2/5 all feel right) and placed on a **prerequisite map**. Trouble with no troubled prerequisite is the **root**; trouble downstream of it is a **symptom**.
 3. **Repair and re-test.** For each wrong idea: *why it feels right*, *where it breaks*, an interactive demo to poke (number lines, a pizza cutter, a live SHA-256, a guess-space calculator), then a fresh re-test question. The map updates as ideas are repaired.
 4. **Learning receipt.** A short, anonymous summary a learner can hand to a teacher or tutor.
+5. **Class view for teachers** ([class.html](https://mogzz2008.github.io/backtrace/class.html)). Drop a class's receipts in and get one idea to reteach first, the learners who hold it (group A) or likely do (group B), who to check in person instead of labelling, where in the prerequisite map the class breaks, and the three questions to put on the board. It sits next to what a gradebook shows for the same class. Runs in the tab; nothing is uploaded. A *Try a sample class* button loads a clearly labelled simulated class.
 
 Two packs ship: **Fractions & Decimals** (16 questions, 6 misconceptions) and **Cyber Basics** (18 questions, 8 misconceptions) (what a padlock, a VPN, a convincing-looking sender or a symbol-heavy password actually protects; every claim is linked to NIST, CISA, OWASP, FBI IC3, EFF or Mozilla, and audited in docs/SOURCE-AUDIT.md). A teacher can paste their own pack as JSON.
 
@@ -19,7 +20,8 @@ No build, no dependencies, no network calls.
 
 ```bash
 python3 -m http.server 8765      # then open http://localhost:8765/
-npm test                          # 20 engine tests (node:test)
+npm test                          # 27 unit tests: engine + class view (node:test)
+node tests/sim-class.js           # simulated class-view evaluation
 node tests/sim.js                 # simulated-learner evaluation
 python tests/browser.py http://localhost:8765/   # end-to-end browser checks (Playwright + Chrome)
 ```
@@ -36,7 +38,7 @@ python tests/browser.py http://localhost:8765/   # end-to-end browser checks (Pl
 
 ## Evaluation (honest version)
 
-See [docs/EVALUATION.md](docs/EVALUATION.md) (also summarised on the live site's *How we know* page). On **simulated** learners with a planted misconception the engine names it 90-99% of the time (a first-wrong-answer baseline gets 63-84%). Random guessers falsely labelled "held belief": 2-3% (29-33% before the two-question rule). The price: the strict "held belief" label is only recovered for 25-27% of planted learners; the top diagnosis is unaffected. All of this is an upper bound, because the simulated learners follow the model the engine assumes and the rule was tuned on the same simulator. **It has not been tested on real students yet**; the pilot protocol (sample sizes, metrics, threats to validity, timeline) is in the same file.
+See [docs/EVALUATION.md](docs/EVALUATION.md) (also summarised on the live site's *How we know* page). On **simulated** learners with a planted misconception the engine names it 90-99% of the time (a first-wrong-answer baseline gets 63-84%). Random guessers falsely labelled "held belief": 2-3% (29-33% before the two-question rule). Class view on simulated classes: the reteach-first idea is the biggest planted one 62-97% of the time, its "holds it" group contains no random guessers, and its groups beat picking the lowest scorers (docs/class-sim-results.md). The price: the strict "held belief" label is only recovered for 25-27% of planted learners; the top diagnosis is unaffected. All of this is an upper bound, because the simulated learners follow the model the engine assumes and the rule was tuned on the same simulator. **It has not been tested on real students yet**; the pilot protocol (sample sizes, metrics, threats to validity, timeline) is in the same file.
 
 ## Safe by design (cyber security angle)
 
@@ -60,9 +62,11 @@ src/engine.js     diagnosis engine (UMD, pure)
 src/packs.js      the two built-in packs
 src/widgets.js    interactive demos
 src/app.js        UI
-tests/            engine.test.js, sim.js, browser.py, shots.py
+class.html, src/classcore.js, src/classview.js   teacher class view (pure aggregation + UI)
+tests/            engine.test.js, class.test.js, sim.js, sim-robust.js, sim-baselines.js, sim-class.js, browser.py, shots.py
 docs/             EVALUATION.md, SOURCE-AUDIT.md, sim-results.md, HELD-BELIEF.md, baseline-comparison.md, ANALYSIS-PLAN.md,
-                  ROBUSTNESS.md, sim-robust-results.md, WALKTHROUGH.md, USABILITY-TEST-PLAN.md
+                  ROBUSTNESS.md, sim-robust-results.md, WALKTHROUGH.md, USABILITY-TEST-PLAN.md,
+                  class-sim-results.md, PILOT-KIT.md
 evidence.html     "How we know" page (summary of docs/EVALUATION.md)
 ```
 

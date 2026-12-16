@@ -33,6 +33,10 @@ This plan fixes, in advance, how the pilot in [EVALUATION.md](EVALUATION.md) wil
 - Test: Wilcoxon signed-rank, two-sided, alpha 0.05; plus a paired mean difference with a 95% bootstrap interval.
 - Learners lost to follow-up at 7 days are reported; the primary analysis uses complete pairs, and a sensitivity analysis counts a missing delayed test as "no change".
 
+## Study D: classroom pilot kit (no data leaves the room)
+
+Fixed in [PILOT-KIT.md](PILOT-KIT.md): outcomes D1 to D5, one case per classroom, no test below 5 classrooms, Wilson interval for D1 from 5 up. The class-view verdict rules ("holds it" = the learner's held-belief rule; "likely" = 2+ answers in the family, mostly not guesses, and at least half of the control questions right; otherwise "check in person") are frozen as of 16 Dec 2026.
+
 ## Held-belief rule: frozen definition
 
 A misconception is labelled **held belief** only if all three hold: it appears on 2 or more questions; every one of those answers was rated certain; and it accounts for at least 40% of the learner's wrong answers, or its family accounts for at least 85% of them (the concentration rule added 16 Dec 2026, see [HELD-BELIEF.md](HELD-BELIEF.md)). The 40% threshold was chosen on simulated learners, so Study A is its first fair test. It will not be changed after seeing pilot data without a dated entry below.
@@ -45,3 +49,4 @@ A misconception is labelled **held belief** only if all three hold: it appears o
 ## Change log
 
 - 16 Dec 2026: first version.
+- 16 Dec 2026 (afternoon): added Study D (classroom pilot kit) and froze the class-view verdict rules, still before any data.

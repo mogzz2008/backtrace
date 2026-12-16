@@ -147,6 +147,10 @@ If the HRPP asks for more than an exempt determination, Study A starts later and
 - Comparison with simpler baselines: [baseline-comparison.md](baseline-comparison.md). Backtrace's top diagnosis is the confidence-weighted most-frequent tag, so it matches that baseline. It beats "first wrong answer" and "most frequent tag" in most scenarios, but plain "most frequent tag" is slightly better when learners are underconfident. The difference from the baselines is in the **held belief** label, which the baselines do not have.
 - Preregistered analysis plan for the pilot: [ANALYSIS-PLAN.md](ANALYSIS-PLAN.md).
 
+## 6d. Class view and classroom pilot kit (16 Dec 2026, simulated classes only)
+
+The class view (class.html) turns several receipts into one reteach decision. Its verdicts reuse the learner's held-belief rule ("holds it") and add a "check in person" verdict for patterns built mostly from guesses or with most control questions (ones the idea cannot explain) wrong. On 300 simulated classes of 24 per setting ([class-sim-results.md](class-sim-results.md), `node tests/sim-class.js`): the reteach-first idea is the biggest planted idea 91-97% of the time in typical and guess-heavy classes, but only 62% (fractions) and 87% (cyber) when the second idea is the more common one; no random guesser lands in "holds it"; 11-26% of random guessers land in "likely". Groups A+B are more precise than taking the same number of lowest scorers in every setting (66-90% vs 11-75%). The same circularity caveat as section 1 applies. A classroom pilot that collects nothing outside the room is specified in [PILOT-KIT.md](PILOT-KIT.md) (Study D in ANALYSIS-PLAN.md); it has not been run.
+
 ## 7. What has not been done
 
 - No real learners. No expert review of the distractor tags or the Cyber pack wording (a self-audit against sources is in SOURCE-AUDIT.md).
@@ -157,6 +161,6 @@ If the HRPP asks for more than an exempt determination, Study A starts later and
 
 1. Adaptive follow-up: ask a second question only where the first is ambiguous.
 2. Spaced re-check: bring a repaired idea back after a day and a week.
-3. Class view: teachers paste several anonymous receipts and see which family is most common in the room.
+3. Class view: done as a first version (section 6d). Next: rank by evidence relative to how many questions offer each idea, to fix the 62% case.
 4. Pack authoring help, with a human review step before a pack can be used. Generated distractor tags are a hallucination risk and would never be shown to learners unreviewed.
 5. Screen-reader audit with real users, and translations.
